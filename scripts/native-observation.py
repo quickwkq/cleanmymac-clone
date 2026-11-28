@@ -58,6 +58,30 @@ command(["open", "-a", str(app)], timeout=60)
 time.sleep(10)
 process = command(["pgrep", "-x", info["CFBundleExecutable"]])
 command(["screencapture", "-x", str(out / f"{mode}-launch.png")], timeout=10)
+if mode == "reference":
+    # Observed on the signed official download: the standard macOS first-open
+    # confirmation. Use its visible Open control, never change quarantine/TCC.
+    command(["osascript", "-e", '''with timeout of 5 seconds
+tell application "System Events"
+ tell process "CoreServicesUIAgent"
+  if exists window 1 then
+   set promptText to value of every static text of window 1
+   if (promptText as text) contains "CleanMyMac" then
+    if exists button "Open" of window 1 then click button "Open" of window 1
+   end if
+  end if
+ end tell
+end tell
+end timeout'''], timeout=8)
+    time.sleep(10)
+    command(["screencapture", "-x", str(out / "reference-after-open.png")], timeout=10)
+    command(["osascript", "-e", '''with timeout of 5 seconds
+tell application "System Events"
+ tell process "CleanMyMac_5"
+  return entire contents of every window
+ end tell
+end tell
+end timeout'''], timeout=8)
 command(["osascript", "-e", 'with timeout of 5 seconds\n tell application "System Events"\n set frontProcess to first application process whose frontmost is true\n return {name of frontProcess, name of every window of frontProcess}\n end tell\nend timeout'], timeout=8)
 if not process or process.returncode:
     raise RuntimeError("Application process was not observed; inspect launch screenshot and logs")
