@@ -151,6 +151,55 @@ tell application "System Events"
  end tell
 end tell
 end timeout'''], timeout=8)
+    # Sidebar rows and labels were read from the actual 5.7.4 AX tree.
+    # Navigation only; never press Clean/Run/Remove or connect accounts.
+    for row, label, slug in [
+        (3, "Cleanup", "cleanup"), (4, "Protection", "protection"),
+        (5, "Performance", "performance"), (6, "Applications", "applications"),
+        (7, "My Clutter", "clutter"), (8, "Space Lens", "space"),
+        (9, "Cloud Cleanup", "cloud"), (11, "My Tools", "tools"),
+        (12, "My Activity", "activity"), (2, "Smart Care", "smart"),
+    ]:
+        command(["osascript", "-e", f'''with timeout of 5 seconds
+tell application "System Events"
+ tell process "CleanMyMac_5"
+  tell window "CleanMyMac"
+   if exists static text "{label}" of UI element 1 of row {row} of table 1 then
+    set selected of row {row} of table 1 to true
+   end if
+  end tell
+ end tell
+end tell
+end timeout'''], timeout=8)
+        time.sleep(3)
+        command(["screencapture", "-x", str(out / f"reference-{slug}.png")], timeout=10)
+        command(["osascript", "-e", '''with timeout of 5 seconds
+tell application "System Events"
+ tell process "CleanMyMac_5"
+  return entire contents of every window
+ end tell
+end tell
+end timeout'''], timeout=8)
+    command(["osascript", "-e", '''with timeout of 5 seconds
+tell application "System Events"
+ tell process "CleanMyMac_5"
+  tell window "CleanMyMac"
+   if exists static text "Smart Care" then
+    if exists button "Scan" then click button "Scan"
+   end if
+  end tell
+ end tell
+end tell
+end timeout'''], timeout=8)
+    time.sleep(20)
+    command(["screencapture", "-x", str(out / "reference-scan.png")], timeout=10)
+    command(["osascript", "-e", '''with timeout of 5 seconds
+tell application "System Events"
+ tell process "CleanMyMac_5"
+  return entire contents of every window
+ end tell
+end tell
+end timeout'''], timeout=8)
 command(["osascript", "-e", 'with timeout of 5 seconds\n tell application "System Events"\n set frontProcess to first application process whose frontmost is true\n return {name of frontProcess, name of every window of frontProcess}\n end tell\nend timeout'], timeout=8)
 if not process or process.returncode:
     raise RuntimeError("Application process was not observed; inspect launch screenshot and logs")
