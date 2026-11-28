@@ -54,7 +54,7 @@ with (app / "Contents/Info.plist").open("rb") as handle:
     info = plistlib.load(handle)
 with log.open("a") as handle:
     handle.write(f"BUNDLE {info.get('CFBundleIdentifier')} VERSION {info.get('CFBundleShortVersionString')}\n")
-command(["open", "-a", str(app)], timeout=60)
+command(["open", "-a", str(app)], timeout=10 if mode == "reference" else 60)
 time.sleep(10)
 process = command(["pgrep", "-x", info["CFBundleExecutable"]])
 command(["screencapture", "-x", str(out / f"{mode}-launch.png")], timeout=10)
@@ -75,6 +75,28 @@ end tell
 end timeout'''], timeout=8)
     time.sleep(10)
     command(["screencapture", "-x", str(out / "reference-after-open.png")], timeout=10)
+    command(["osascript", "-e", '''with timeout of 5 seconds
+tell application "System Events"
+ tell process "CleanMyMac_5"
+  return entire contents of every window
+ end tell
+end tell
+end timeout'''], timeout=8)
+    # This exact relocation prompt was observed in the preceding run. Continue
+    # using the temporary copy through its documented Don't Install option.
+    command(["osascript", "-e", '''with timeout of 5 seconds
+tell application "System Events"
+ tell process "CleanMyMac_5"
+  if exists window 1 then
+   if exists static text "Move to Applications folder?" of window 1 then
+    click button "Don't Install" of window 1
+   end if
+  end if
+ end tell
+end tell
+end timeout'''], timeout=8)
+    time.sleep(10)
+    command(["screencapture", "-x", str(out / "reference-main.png")], timeout=10)
     command(["osascript", "-e", '''with timeout of 5 seconds
 tell application "System Events"
  tell process "CleanMyMac_5"
