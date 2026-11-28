@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import ModuleSymbol from "./ModuleSymbol";
 import SystemMonitor from "./SystemMonitor";
 import FileReview from "./FileReview";
 import ToolsGallery from "./ToolsGallery";
@@ -187,7 +188,7 @@ function TileIcon({
 }) {
   return (
     <span className={`tile-icon ${color}`}>
-      <Icon size={23} strokeWidth={1.7} />
+      <ModuleSymbol icon={Icon} />
     </span>
   );
 }

@@ -1588,3 +1588,156 @@
     font-size: 10px;
   }
 }
+/* Original dimensional symbols and a shared material / interaction system. */
+.tile-icon {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #ffffff38;
+  border-radius: 10px;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 20% 0%, #ffffffa6, transparent 62%),
+    linear-gradient(
+      145deg,
+      var(--tile-light),
+      var(--tile-mid) 58%,
+      var(--tile-dark)
+    );
+  box-shadow:
+    inset 0 1px 1px #fff9,
+    inset 0 -3px 2px #0003,
+    0 3px 0 var(--tile-dark),
+    0 6px 12px #07031540;
+}
+.tile-icon::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  border-top: 1px solid #ffffff70;
+  pointer-events: none;
+}
+.tile-icon.pink,
+.tile-icon.rose {
+  --tile-light: #f7bbdc;
+  --tile-mid: #c75fa0;
+  --tile-dark: #833c81;
+}
+.tile-icon.green {
+  --tile-light: #c5ed9a;
+  --tile-mid: #76ae66;
+  --tile-dark: #3f7055;
+}
+.tile-icon.blue {
+  --tile-light: #b6e1fc;
+  --tile-mid: #6d9ddc;
+  --tile-dark: #435a9c;
+}
+.tile-icon.orange {
+  --tile-light: #ffe3a6;
+  --tile-mid: #e1a267;
+  --tile-dark: #aa6347;
+}
+.tile-icon.teal {
+  --tile-light: #b1efdf;
+  --tile-mid: #5eafae;
+  --tile-dark: #376c85;
+}
+.tile-icon.violet {
+  --tile-light: #dec4ff;
+  --tile-mid: #a37acb;
+  --tile-dark: #60468d;
+}
+.tile-icon .module-symbol {
+  width: 80%;
+  height: 80%;
+  filter: drop-shadow(0 2px 2px #35144830);
+}
+.app {
+  background:
+    radial-gradient(
+      ellipse at 18% -15%,
+      color-mix(in srgb, var(--scene-a), #ffffff 10%) 0%,
+      transparent 58%
+    ),
+    radial-gradient(ellipse at 45% 110%, var(--scene-b), transparent 62%),
+    linear-gradient(115deg, var(--scene-a) -65%, var(--scene-c) 78%);
+}
+.sidebar {
+  background: linear-gradient(180deg, #ffffff0d, #10052830);
+  border-right: 1px solid #ffffff12;
+}
+.nav-item.active {
+  background: linear-gradient(120deg, #ffffff26, #ffffff0b);
+  box-shadow:
+    inset 0 1px #fff4,
+    0 4px 14px #09021912;
+}
+.scan-button {
+  background:
+    radial-gradient(ellipse at 32% 10%, #ffffff60, transparent 48%),
+    linear-gradient(145deg, var(--action), var(--action-dark));
+  box-shadow:
+    inset 0 2px 2px #fff8,
+    inset 0 -5px 12px #180b4a4a,
+    0 0 0 5px #ffffff0d,
+    0 12px 28px #0501134d;
+}
+:is(.primary-button, .glass-button, .scan-button, .tool-link) {
+  transition:
+    transform 100ms ease-out,
+    filter 160ms ease,
+    box-shadow 180ms ease;
+}
+:is(.primary-button, .glass-button, .scan-button, .tool-link):hover:not(
+    :disabled
+  ) {
+  filter: brightness(1.12);
+}
+:is(.primary-button, .glass-button, .scan-button, .tool-link):active:not(
+    :disabled
+  ) {
+  transform: translateY(1px) scale(0.96);
+  filter: brightness(0.94);
+}
+button:focus-visible {
+  outline: 2px solid #f1c6ff;
+  outline-offset: 4px;
+}
+.detail-surface button:focus-visible {
+  outline-color: #a951b5;
+}
+.summary-card {
+  overflow: hidden;
+}
+.summary-card .tile-icon {
+  width: 112px;
+  height: 118px;
+  top: -8px;
+  right: -12px;
+  border-radius: 30px;
+  transform: rotate(-17deg);
+}
+.summary-card .tile-icon .module-symbol {
+  width: 75%;
+  height: 75%;
+}
+.summary-card:hover:not(:disabled) .tile-icon {
+  transform: rotate(-12deg) translateY(-2px);
+}
+.window-inactive *,
+.window-inactive *::before,
+.window-inactive *::after {
+  animation-play-state: paused !important;
+}
+.window-inactive .nav-dot {
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.nav-item, .summary-card):hover .tile-icon,
+  :is(.primary-button, .glass-button, .scan-button, .tool-link):active:not(
+      :disabled
+    ) {
+    transform: none;
+  }
+}

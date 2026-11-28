@@ -67,3 +67,10 @@
 再次检索 MacPaw 官方 GitHub，未找到 CleanMyMac 桌面 GUI 的公开交互源码。官方 `MacPaw/cleanmymac-cli` 仓库根目录仅有 LICENSE、README.md 和 SECURITY.md；README 明确说明 CLI 是 proprietary software，并区分其与桌面 GUI。因此该仓库不能用作图标、渐变、按钮状态或动画的源码依据，也不能将第三方同名项目当成官方代码。
 
 目前视觉实现仍是基于截图的独立近似，不应称为一比一还原。后续视觉验收应分别记录原版图标的形状/光照/材质、渐变色标与位置、按钮 normal/hover/pressed/disabled/focus 状态，以及过渡时长；没有可观察证据的项目保持未验证。
+
+## 0.3.2 类似项目研究
+
+- [PureMac](https://github.com/momenbasel/PureMac)：核对 MIT LICENSE，实际阅读 `PureMac/Views/Components/AppTheme.swift` 的 MotionTokens、InterfaceMotion、ToolSymbol。参考其短按压反馈、温和过渡、窗口失焦和减少动态效果适配；没有复制 Swift 源码或项目图片。
+- [Pearcleaner](https://github.com/alienator88/Pearcleaner)：源码可见，GitHub 许可证标识为 NOASSERTION，不假定其素材可按 MIT 再分发，本轮没有引入其代码或图片。
+
+本轮独立实现 `ModuleSymbol.tsx` 的模块 SVG 图形、挤出阴影、表面渐变与高光；统一图标材质与按钮 hover/pressed/focus/disabled 状态，窗口失焦暂停装饰动画。仍不是 CleanMyMac 官方素材或源码，也没有宣称视觉完全等价。16 项前端、6 项 Playwright 回归及生产构建通过。
