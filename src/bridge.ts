@@ -69,16 +69,24 @@ export function filterFiles(
 ): FileRecord[] {
   const duplicateIDs = new Set(result.duplicates.flatMap((g) => g.ids));
   const similarIDs = new Set(result.similar.flat());
-  return result.report.files.filter((f) => {
-    if (
-      query &&
-      !`${f.name} ${f.path}`.toLowerCase().includes(query.toLowerCase())
-    )
-      return false;
-    if (filter === "large") return !f.directory && f.size >= 100 * 1024 * 1024;
-    if (filter === "old") return f.modified_ms < Date.now() - 180 * 86400_000;
-    if (filter === "duplicates") return duplicateIDs.has(f.id);
-    if (filter === "similar") return similarIDs.has(f.id);
-    return true;
-  });
+  return result.report.files
+    .filter((f) => {
+      if (
+        query &&
+        !`${f.name} ${f.path}`.toLowerCase().includes(query.toLowerCase())
+      )
+        return false;
+      if (filter === "large")
+        return !f.directory && f.size >= 100 * 1024 * 1024;
+      if (filter === "old") return f.modified_ms < Date.now() - 180 * 86400_000;
+      if (filter === "duplicates") return duplicateIDs.has(f.id);
+      if (filter === "similar") return similarIDs.has(f.id);
+      return true;
+    })
+    .sort((a, b) => {
+      if (a.directory !== b.directory) return a.directory ? -1 : 1;
+      return (
+        (a.directory ? 0 : b.size - a.size) || a.name.localeCompare(b.name)
+      );
+    });
 }

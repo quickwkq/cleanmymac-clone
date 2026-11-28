@@ -108,4 +108,52 @@ describe("real data and confirmation workflow", () => {
     expect(filterFiles(result, "large", "")).toEqual([]);
     expect(filterFiles(result, "all", "a.txt")).toHaveLength(1);
   });
+  it("persists ignored selections and invalidates the old review", async () => {
+    vi.mocked(call).mockImplementation(async (command) =>
+      command === "scan_module"
+        ? result
+        : command === "ignore_selected"
+          ? [result.report.files[0].path]
+          : [],
+    );
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: "扫描" }));
+    await user.click(
+      await screen.findByRole("button", { name: /查看并选择项目/ }),
+    );
+    await user.click(screen.getByRole("checkbox", { name: "选择 a.txt" }));
+    await user.click(screen.getByRole("button", { name: "以后忽略这些项目" }));
+    await waitFor(() =>
+      expect(vi.mocked(call)).toHaveBeenCalledWith("ignore_selected", {
+        session: 7,
+        ids: [result.report.files[0].id],
+      }),
+    );
+    expect(await screen.findByRole("button", { name: "扫描" })).toBeTruthy();
+    expect(screen.queryByRole("checkbox")).toBeNull();
+  });
+  it("Escape closes a destructive confirmation without executing it", async () => {
+    vi.mocked(call).mockImplementation(async (command) =>
+      command === "scan_module"
+        ? result
+        : { token: 9, files: result.report.files },
+    );
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: "扫描" }));
+    await user.click(
+      await screen.findByRole("button", { name: /查看并选择项目/ }),
+    );
+    await user.click(screen.getByRole("checkbox", { name: "选择 a.txt" }));
+    await user.click(screen.getByRole("button", { name: /预览并清理/ }));
+    await screen.findByRole("dialog");
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(
+      vi
+        .mocked(call)
+        .mock.calls.some(([command]) => command === "commit_trash"),
+    ).toBe(false);
+  });
 });

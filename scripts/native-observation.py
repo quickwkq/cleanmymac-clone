@@ -1,0 +1,65 @@
+"""Bounded native smoke observation on an ephemeral macOS runner.
+
+No account creation, trial activation, purchases, permission-database changes,
+or original-application binary redistribution. Screenshots are research evidence.
+"""
+import pathlib
+import plistlib
+import subprocess
+import sys
+import time
+
+mode = sys.argv[1]
+out = pathlib.Path("observation")
+out.mkdir(exist_ok=True)
+log = out / f"{mode}.txt"
+
+def command(args, timeout=30, required=False):
+    try:
+        result = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+        with log.open("a") as handle:
+            handle.write(f"COMMAND {args!r}\nEXIT {result.returncode}\n{result.stdout}\n{result.stderr}\n")
+        if required and result.returncode:
+            raise RuntimeError(f"Failed: {args[0]}")
+        return result
+    except subprocess.TimeoutExpired:
+        with log.open("a") as handle:
+            handle.write(f"TIMED OUT {args!r}\n")
+        if required:
+            raise
+        return None
+
+if mode == "own":
+    app = pathlib.Path("target/release/bundle/macos/CleanMac.app").resolve()
+elif mode == "reference":
+    import os
+    temporary = pathlib.Path(os.environ["RUNNER_TEMP"])
+    dmg = temporary / "CleanMyMac-reference.dmg"
+    mount = temporary / "CleanMyMac-reference-volume"
+    mount.mkdir(exist_ok=True)
+    command(["curl", "--fail", "--location", "--max-time", "120", "https://download.macpaw.com/BasicPlus/CleanMyMac.dmg", "-o", str(dmg)], timeout=130, required=True)
+    command(["hdiutil", "attach", str(dmg), "-readonly", "-nobrowse", "-mountpoint", str(mount)], timeout=60, required=True)
+    apps = list(mount.glob("*.app"))
+    if len(apps) != 1:
+        raise RuntimeError("Expected one application in official image")
+    app = temporary / "CleanMyMac.app"
+    command(["ditto", str(apps[0]), str(app)], timeout=60, required=True)
+    command(["codesign", "--verify", "--deep", "--strict", str(app)], timeout=30, required=True)
+    command(["codesign", "-dv", "--verbose=2", str(app)])
+    command(["hdiutil", "detach", str(mount)], timeout=30)
+else:
+    raise ValueError(mode)
+
+with (app / "Contents/Info.plist").open("rb") as handle:
+    info = plistlib.load(handle)
+with log.open("a") as handle:
+    handle.write(f"BUNDLE {info.get('CFBundleIdentifier')} VERSION {info.get('CFBundleShortVersionString')}\n")
+command(["open", "-a", str(app)], required=True)
+time.sleep(10)
+process = command(["pgrep", "-x", info["CFBundleExecutable"]], required=True)
+command(["screencapture", "-x", str(out / f"{mode}-launch.png")], timeout=10)
+command(["osascript", "-e", 'with timeout of 5 seconds\n tell application "System Events" to get {name, name of every window} of every application process whose frontmost is true\nend timeout'], timeout=8)
+if process and mode == "own":
+    # Terminate only the application started by this smoke test, not system processes.
+    for pid in process.stdout.split():
+        command(["kill", "-TERM", pid])

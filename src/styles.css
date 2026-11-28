@@ -1705,6 +1705,16 @@ main {
 .ignore-list button {
   color: #b795c1;
 }
+.group-label {
+  display: inline-block;
+  font-size: 9px;
+  font-style: normal;
+  color: #9f5bb0;
+  background: #efe3f5;
+  border-radius: 4px;
+  padding: 2px 5px;
+  margin-top: 5px;
+}
 .selection-footer {
   flex-wrap: wrap;
 }

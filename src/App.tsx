@@ -576,7 +576,7 @@ export default function App() {
               <div className="file-list">
                 <div className="list-heading">
                   <span>{files.length} 个项目</span>
-                  <span>按大小排序 · 大 → 小</span>
+                  <span>文件夹优先 · 文件按大小排序</span>
                 </div>
                 {files.length === 0 ? (
                   <div className="empty-state">
@@ -607,6 +607,22 @@ export default function App() {
                       </span>
                       <div className="file-info">
                         <strong>{file.name}</strong>
+                        {filter === "duplicates" && (
+                          <em className="group-label">
+                            重复组{" "}
+                            {result.duplicates.findIndex((group) =>
+                              group.ids.includes(file.id),
+                            ) + 1}
+                          </em>
+                        )}
+                        {filter === "similar" && (
+                          <em className="group-label">
+                            相似组{" "}
+                            {result.similar.findIndex((group) =>
+                              group.includes(file.id),
+                            ) + 1}
+                          </em>
+                        )}
                         <span title={file.path}>{file.path}</span>
                       </div>
                       <span className="file-size">
