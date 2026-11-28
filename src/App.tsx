@@ -434,6 +434,18 @@ export default function App() {
     if (destination === "cleanup") setRule(id);
     void scan(id);
   }
+  function prepareSelection() {
+    if (!result || !selection.size) return;
+    void run(
+      "准备清理计划",
+      () =>
+        call<{ token: number; files: FileRecord[] }>("prepare_trash", {
+          session: result.session,
+          ids: [...selection],
+        }),
+      setPlan,
+    );
+  }
   async function executeTrash() {
     if (!plan) return;
     const token = plan.token;
@@ -523,7 +535,7 @@ export default function App() {
           onClick={() => setShowCoverage(true)}
         >
           <CircleHelp size={16} />
-          <span>功能进度与版本</span>
+          <span>功能进度</span>
           <span className="version">{packageInfo.version}</span>
         </button>
       </aside>
@@ -677,6 +689,13 @@ export default function App() {
               >
                 <Trash2 size={16} />
                 预览并清理
+              </button>
+              <button
+                className="primary-button"
+                disabled={busy}
+                onClick={() => setReview(false)}
+              >
+                完成
               </button>
             </footer>
           </>
@@ -958,7 +977,21 @@ export default function App() {
                 )}
                 <div className="result-action">
                   <ShieldCheck size={18} />
-                  <p>尚未改动任何文件。</p>
+                  <p>
+                    {selection.size
+                      ? `已选择 ${selection.size} 项 · ${bytes(selectedBytes)}，尚未执行清理。`
+                      : "尚未改动任何文件。"}
+                  </p>
+                  {selection.size > 0 && (
+                    <button
+                      className="scan-button run-selection"
+                      disabled={busy}
+                      onClick={prepareSelection}
+                    >
+                      <Trash2 size={22} />
+                      <span>执行所选项目</span>
+                    </button>
+                  )}
                   <button
                     className="primary-button"
                     onClick={() => setReview(true)}

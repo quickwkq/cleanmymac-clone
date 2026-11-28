@@ -194,3 +194,34 @@ describe("real data and confirmation workflow", () => {
     ).toBe(false);
   });
 });
+
+it("Done preserves reviewed selections and executes only after overview confirmation", async () => {
+  vi.mocked(call).mockImplementation(async (command) =>
+    command === "scan_module"
+      ? result
+      : { token: 9, files: result.report.files },
+  );
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(screen.getByRole("button", { name: "扫描" }));
+  await user.click(
+    await screen.findByRole("button", { name: /查看并选择项目/ }),
+  );
+  await user.click(screen.getByRole("checkbox", { name: "选择 a.txt" }));
+  await user.click(screen.getByRole("button", { name: "完成" }));
+  expect(screen.getByText(/已选择 1 项/)).toBeTruthy();
+  expect(vi.mocked(call).mock.calls.some(([c]) => c === "prepare_trash")).toBe(
+    false,
+  );
+  await user.click(screen.getByRole("button", { name: /查看并选择项目/ }));
+  expect(
+    (screen.getByRole("checkbox", { name: "选择 a.txt" }) as HTMLInputElement)
+      .checked,
+  ).toBe(true);
+  await user.click(screen.getByRole("button", { name: "完成" }));
+  await user.click(screen.getByRole("button", { name: "执行所选项目" }));
+  expect(await screen.findByRole("dialog")).toBeTruthy();
+  expect(vi.mocked(call).mock.calls.some(([c]) => c === "commit_trash")).toBe(
+    false,
+  );
+});

@@ -268,6 +268,20 @@ export default function FileReview({
           ))}
         </nav>
         <section className="file-workspace" aria-label="文件明细">
+          <div className="category-description">
+            <h2>
+              {effectiveCategory === "all"
+                ? "全部分类"
+                : categoryName(effectiveCategory)}
+            </h2>
+            <p>
+              {effectiveCategory === "cache"
+                ? "应用运行时生成的缓存。请先退出相关应用，再选择不需要的内容。"
+                : effectiveCategory === "logs"
+                  ? "应用生成的运行日志。保留仍需用于排查问题的记录。"
+                  : "逐项查看名称、路径和修改时间，再决定哪些内容需要保留。"}
+            </p>
+          </div>
           <div className="file-toolbar">
             <label className="select-page">
               <input

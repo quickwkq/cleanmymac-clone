@@ -1503,3 +1503,88 @@
     padding-top: 42px;
   }
 }
+/* Review is a selection workspace; Done returns to the execution overview. */
+.category-description {
+  padding: 22px 24px 14px;
+  flex-shrink: 0;
+}
+.category-description h2 {
+  font-size: 20px;
+  color: #26222b;
+  font-weight: 600;
+}
+.category-description p {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #77717c;
+  max-width: 560px;
+}
+.review-title {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+.review-title .eyebrow,
+.review-title > div > p {
+  display: none;
+}
+.refined-manager .category-rail {
+  width: 220px;
+}
+.category-rail button {
+  padding: 17px 12px;
+}
+.category-rail button span {
+  font-size: 14px;
+}
+.category-rail small {
+  font-size: 12px;
+}
+.file-detail-button strong {
+  font-size: 14px;
+  font-weight: 550;
+}
+.refined-manager .file-row {
+  min-height: 68px;
+}
+.selection-footer > .primary-button:has(svg) {
+  background: transparent;
+  box-shadow: none;
+  color: #a243a4;
+}
+.result-action:has(.run-selection) {
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-bottom: 120px;
+  position: relative;
+}
+.run-selection {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 52px);
+  font-size: 12px;
+}
+@media (max-height: 760px) {
+  .category-description {
+    padding: 12px 18px 8px;
+  }
+  .category-description h2 {
+    font-size: 17px;
+  }
+  .category-description p {
+    font-size: 12px;
+    margin-top: 5px;
+  }
+}
+@media (max-width: 1000px) {
+  .refined-manager .category-rail {
+    width: 170px;
+  }
+  .selection-footer {
+    gap: 8px;
+    padding: 14px;
+  }
+  .selection-footer > .text-button {
+    font-size: 10px;
+  }
+}
