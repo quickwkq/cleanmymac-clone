@@ -71,6 +71,12 @@ test("scan, results and review remain operable with keyboard and explicit confir
   await fixture(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await page.setViewportSize({ width: 1024, height: 674 });
+  await expect(page.locator(".sidebar-foot")).toBeInViewport({ ratio: 1 });
+  await expect(
+    page.getByRole("button", { name: "活动记录", exact: true }),
+  ).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 1200, height: 800 });
   await page.getByRole("button", { name: "扫描", exact: true }).click();
   await expect(page.getByRole("dialog")).toContainText("正在仔细查看");
   await page.screenshot({

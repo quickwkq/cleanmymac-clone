@@ -1450,3 +1450,56 @@
   max-height: 105px;
   overflow: auto;
 }
+
+/* WebKit reserves native scrollbar width: keep the brand and bottom action clear. */
+.sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff25 transparent;
+}
+.sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+.sidebar::-webkit-scrollbar-thumb {
+  background: #ffffff25;
+  border-radius: 4px;
+}
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.brand {
+  padding-left: 8px;
+  padding-right: 0;
+}
+.brand-mark {
+  flex-shrink: 0;
+}
+.brand-sub {
+  white-space: nowrap;
+  letter-spacing: 1.1px;
+}
+@media (max-height: 760px) {
+  .sidebar {
+    padding-bottom: 12px;
+  }
+  .brand,
+  .compact-nav .brand,
+  .reviewing .brand {
+    padding-bottom: 18px;
+  }
+  .nav-item {
+    min-height: 42px;
+    height: 42px;
+    margin: 2px 0;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .nav-item.nav-break {
+    margin-top: 10px;
+  }
+  .sidebar-foot {
+    padding-top: 12px;
+  }
+  .native-shell .sidebar {
+    padding-top: 42px;
+  }
+}
