@@ -1,0 +1,13 @@
+.build/
+.swiftpm/
+dist/
+.DS_Store
+*.xcuserstate
+node_modules/
+target/
+playwright-report/
+test-results/
+src-tauri/gen/
+.env
+.env.*
+!.env.example

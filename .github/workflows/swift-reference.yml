@@ -1,0 +1,22 @@
+name: Archived Swift prototype (manual)
+on: [workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: macos-14
+    defaults:
+      run:
+        working-directory: prototypes/swift
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test scan and path validation
+        run: swift test
+      - name: Build macOS application
+        run: bash scripts/build-app.sh
+      - name: Archive application
+        run: ditto -c -k --sequesterRsrc --keepParent dist/CleanMac.app dist/CleanMac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CleanMac-macOS
+          path: prototypes/swift/dist/CleanMac.zip

@@ -1,0 +1,38 @@
+name: Build and test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test -p cleanmac-core --locked
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: node --test browser-extension/logic.test.js
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: cargo test -p cleanmac-core --locked
+      - run: npm run tauri build -- --bundles app
+      - run: ditto -c -k --sequesterRsrc --keepParent target/release/bundle/macos/CleanMac.app CleanMac-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CleanMac-macOS-unsigned
+          path: CleanMac-macOS.zip
