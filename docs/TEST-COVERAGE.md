@@ -62,7 +62,7 @@
 | email | 无专项测试 | 未实现，未验收。 |
 | browser | [`duplicates retain exact URL semantics including fragments`](../browser-extension/logic.test.js#L4)<br>[`close preserves one copy and all protected tabs`](../browser-extension/logic.test.js#L14)<br>[`stale tabs need an observed timestamp and remain protected`](../browser-extension/logic.test.js#L24)<br>[`installed extension confirms closing, retains a duplicate and protects pinned tabs`](../tests/extension.spec.ts#L4) | 纯逻辑及 Chromium 实装的确认/取消、保留副本与固定标签保护已测试；休眠、多窗口、确认期间状态变化和正式 Chrome 实装待验收。 |
 | screen | 无专项测试 | 未实现，未验收。 |
-| tools | [`tools search and favorites persist while pending actions stay disabled`](../src/Interactions.test.tsx#L129)<br>[`invalid favorite storage recovers to an empty list`](../src/Interactions.test.tsx#L147)<br>[`module artwork, tool search and favorites survive navigation`](../tests/interaction.spec.ts#L155) | 检索、收藏重载、异常存储和未实现入口禁用通过组件/浏览器测试；macOS VoiceOver 及跨设备同步不在此验收范围。 |
+| tools | [`tools search and favorites persist while pending actions stay disabled`](../src/Interactions.test.tsx#L129)<br>[`invalid favorite storage recovers to an empty list`](../src/Interactions.test.tsx#L147)<br>[`module artwork, tool search and favorites survive navigation`](../tests/interaction.spec.ts#L166) | 检索、收藏重载、异常存储和未实现入口禁用通过组件/浏览器测试；macOS VoiceOver 及跨设备同步不在此验收范围。 |
 | activity | [`partial_failures_are_preserved_in_history`](../crates/cleanmac-core/src/operations.rs#L304) | 测试注入移动函数；真实文件操作后的历史持久化和写入失败待验收。 |
 | health | 无专项测试 | 未实现，未验收。 |
 | insights | 无专项测试 | 未实现，未验收。 |

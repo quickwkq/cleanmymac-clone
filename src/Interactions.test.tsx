@@ -172,3 +172,38 @@ it("scan cancellation stays visible until backend completion and traps focus", a
   expect(onCancel).toHaveBeenCalledTimes(1);
   expect(screen.getByRole("dialog").textContent).not.toContain("%");
 });
+
+it("duplicate-safe page selection can be cleared without changing other pages", async () => {
+  const user = userEvent.setup();
+  render(
+    <Review
+      result={{
+        ...fixture,
+        duplicates: [{ ids: ["0", "1"], redundant_bytes: 10 }],
+      }}
+    />,
+  );
+  await user.click(screen.getByRole("checkbox", { name: "选择当前页" }));
+  expect(
+    (
+      screen.getByRole("checkbox", {
+        name: "选择 file-000.txt",
+      }) as HTMLInputElement
+    ).checked,
+  ).toBe(false);
+  expect(
+    (
+      screen.getByRole("checkbox", {
+        name: "选择 file-001.txt",
+      }) as HTMLInputElement
+    ).checked,
+  ).toBe(true);
+  await user.click(screen.getByRole("button", { name: "下一页文件" }));
+  await user.click(screen.getByRole("checkbox", { name: "选择 file-100.txt" }));
+  await user.click(screen.getByRole("button", { name: "清除本页选择" }));
+  expect(screen.getByText(/另有 99 项选择不在当前页/)).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "上一页文件" }));
+  await user.click(screen.getByRole("button", { name: "清除本页选择" }));
+  expect(screen.queryByText(/选择不在当前页/)).toBeNull();
+  expect(screen.queryByRole("button", { name: "清除本页选择" })).toBeNull();
+});

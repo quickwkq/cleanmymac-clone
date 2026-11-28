@@ -317,7 +317,11 @@ export default function FileReview({
             tabIndex={0}
             aria-label="文件列表"
             onKeyDown={(e) => {
-              if (e.target instanceof HTMLInputElement) return;
+              if (
+                e.target instanceof HTMLInputElement &&
+                e.target.type !== "checkbox"
+              )
+                return;
               if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "a") {
                 e.preventDefault();
                 if (!busy)
@@ -421,6 +425,16 @@ export default function FileReview({
               {Math.min((currentPage + 1) * PAGE_SIZE, files.length)} /{" "}
               {files.length} 项
             </span>
+            {selectedHere > 0 && (
+              <button
+                disabled={busy}
+                onClick={() =>
+                  onSelection(selectVisible(selection, visible, result, false))
+                }
+              >
+                清除本页选择
+              </button>
+            )}
             <div>
               <button
                 aria-label="上一页文件"

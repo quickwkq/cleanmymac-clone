@@ -92,6 +92,17 @@ test("scan, results and review remain operable with keyboard and explicit confir
   await page
     .getByRole("checkbox", { name: "选择 sample-0.dat", exact: true })
     .check();
+  await page.keyboard.press("Control+a");
+  await expect(
+    page.getByRole("checkbox", { name: "选择 sample-0.dat", exact: true }),
+  ).not.toBeChecked();
+  await expect(
+    page.getByRole("checkbox", { name: "选择 sample-1.dat", exact: true }),
+  ).toBeChecked();
+  await page.getByRole("button", { name: "清除本页选择" }).click();
+  await page
+    .getByRole("checkbox", { name: "选择 sample-0.dat", exact: true })
+    .check();
   await page
     .getByRole("button", { name: "查看 sample-0.dat 详情", exact: true })
     .click();
