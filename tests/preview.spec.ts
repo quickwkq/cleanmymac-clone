@@ -51,3 +51,18 @@ test("narrow preview remains readable", async ({ page }) => {
     ),
   ).toBe(true);
 });
+
+test("small Mac usable area keeps the full scan button above the fold", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 640 });
+  await page.goto("/");
+  await expect(
+    page.getByRole("button", { name: "扫描", exact: true }),
+  ).toBeInViewport({ ratio: 1 });
+  const scan = await page
+    .getByRole("button", { name: "扫描", exact: true })
+    .boundingBox();
+  expect(scan!.y + scan!.height).toBeLessThanOrEqual(640);
+  await page.screenshot({ path: "docs/screenshots/small-display.png" });
+});

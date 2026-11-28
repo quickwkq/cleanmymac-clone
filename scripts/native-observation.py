@@ -54,11 +54,13 @@ with (app / "Contents/Info.plist").open("rb") as handle:
     info = plistlib.load(handle)
 with log.open("a") as handle:
     handle.write(f"BUNDLE {info.get('CFBundleIdentifier')} VERSION {info.get('CFBundleShortVersionString')}\n")
-command(["open", "-a", str(app)], required=True)
+command(["open", "-a", str(app)], timeout=60)
 time.sleep(10)
-process = command(["pgrep", "-x", info["CFBundleExecutable"]], required=True)
+process = command(["pgrep", "-x", info["CFBundleExecutable"]])
 command(["screencapture", "-x", str(out / f"{mode}-launch.png")], timeout=10)
-command(["osascript", "-e", 'with timeout of 5 seconds\n tell application "System Events" to get {name, name of every window} of every application process whose frontmost is true\nend timeout'], timeout=8)
+command(["osascript", "-e", 'with timeout of 5 seconds\n tell application "System Events"\n set frontProcess to first application process whose frontmost is true\n return {name of frontProcess, name of every window of frontProcess}\n end tell\nend timeout'], timeout=8)
+if not process or process.returncode:
+    raise RuntimeError("Application process was not observed; inspect launch screenshot and logs")
 if process and mode == "own":
     # Terminate only the application started by this smoke test, not system processes.
     for pid in process.stdout.split():

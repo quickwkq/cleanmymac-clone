@@ -14,6 +14,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: node scripts/features.mjs && git diff --exit-code -- docs/FEATURES.md docs/TEST-COVERAGE.md
       - run: npm test
       - run: node --test browser-extension/logic.test.js
       - run: npm run build

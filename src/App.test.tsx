@@ -108,6 +108,43 @@ describe("real data and confirmation workflow", () => {
     expect(filterFiles(result, "large", "")).toEqual([]);
     expect(filterFiles(result, "all", "a.txt")).toHaveLength(1);
   });
+  it("large and old filters respect byte and age boundaries", () => {
+    const now = Date.now();
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+    try {
+      const file = result.report.files[0];
+      const samples: ScanResult = {
+        ...result,
+        report: {
+          ...result.report,
+          files: [
+            { ...file, id: "large", size: 100 * 1024 * 1024, modified_ms: now },
+            {
+              ...file,
+              id: "small",
+              size: 100 * 1024 * 1024 - 1,
+              modified_ms: now,
+            },
+            { ...file, id: "old", modified_ms: now - 180 * 86400_000 - 1 },
+            { ...file, id: "recent", modified_ms: now - 180 * 86400_000 },
+            {
+              ...file,
+              id: "folder",
+              directory: true,
+              size: 200 * 1024 * 1024,
+              modified_ms: now,
+            },
+          ],
+        },
+      };
+      expect(filterFiles(samples, "large", "").map((f) => f.id)).toEqual([
+        "large",
+      ]);
+      expect(filterFiles(samples, "old", "").map((f) => f.id)).toEqual(["old"]);
+    } finally {
+      clock.mockRestore();
+    }
+  });
   it("persists ignored selections and invalidates the old review", async () => {
     vi.mocked(call).mockImplementation(async (command) =>
       command === "scan_module"

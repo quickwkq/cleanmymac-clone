@@ -4,18 +4,26 @@
 
 | 层级 | 检查 | 当前结果 |
 | --- | --- | --- |
-| Rust 核心 | 扫描、取消、上限、符号链接、文件变化 | Linux 通过 |
-| Rust 核心 | SHA-256 与逐字节重复比对、硬链接排除、丢失文件 | Linux 通过 |
-| Rust 核心 | 空间汇总、图像哈希、格式错误 | Linux 通过 |
-| Rust 核心 | bundle ID 路径匹配、应用 plist、启动项、完整备份 | Linux 通过 |
-| Rust 操作 | 计划范围、系统路径、执行前验证、父子去重、部分失败、历史持久化 | Linux 通过 |
+| Rust 核心 | 扫描、取消、上限、符号链接、文件变化 | Linux 与 macOS 通过（核心行为） |
+| Rust 核心 | SHA-256 与逐字节重复比对、硬链接排除、丢失文件 | Linux 与 macOS 通过（核心行为） |
+| Rust 核心 | 空间汇总、图像哈希、格式错误 | Linux 与 macOS 通过（核心行为） |
+| Rust 核心 | bundle ID 路径匹配、应用 plist、启动项、完整备份 | Linux 与 macOS 通过（核心行为） |
+| Rust 操作 | 计划范围、系统路径、执行前验证、父子去重、部分失败、历史持久化 | Linux 与 macOS 通过（核心行为） |
 | 前端 | 文件选择、两阶段确认、执行反馈、失败状态、未检查状态 | 本地通过 |
 | 前端构建 | TypeScript + Vite | 通过 |
 | Chrome 扩展逻辑 | 重复 URL、受保护标签、保留一份、观察时间 | 3 项通过 |
 | 浏览器交互 | 桌面导航、窄屏、预览限制、页面错误 | 本地通过 |
-| macOS 编译打包 | Tauri 原生应用与 Rust 核心测试 | GitHub Actions 执行后记录 |
+| macOS 编译打包 | Tauri 原生应用与 Rust 核心测试 | 已通过，见下方 CI 证据 |
 
-Rust 核心已扩展为 23 项、前端 5 项、扩展逻辑 3 项、浏览器交互 2 项测试通过。测试中通过注入移动函数验证计划执行，没有对真实用户目录运行清理。
+Rust 核心已扩展为 29 项、前端 8 项、扩展逻辑 3 项、浏览器交互 3 项测试通过。测试中通过注入移动函数验证计划执行，没有对真实用户目录运行清理。
+
+## CI 与原生启动证据
+
+- [已通过的 Linux/macOS 编译与测试](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46139614609)：提交 `036590f`，23 项 Rust 核心测试在两个平台通过，macOS `.app` 产物已生成。
+- 新增的 6 条清理规则边界测试已在 Linux 通过，macOS 结果以新 CI 为准。
+- [macOS 原生启动观察](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46139893657)：提交 `0e8846a`，CleanMac 0.2.0 成功启动、进程存在、窗口截图成功。发现小屏主按钮偏低，已补充 1024×640 视口回归测试和布局调整。
+- 原版 CleanMyMac 5.7.4 官方下载与 Developer ID 签名验证成功；首次 `open` 启动超时，未完成原版交互。观察 workflow 对参考应用设置了 `continue-on-error`，不能只根据整个 workflow 绿色认定原版启动成功。
+- 每个功能的测试名称、代码位置及未验收范围见 [逐项测试映射](TEST-COVERAGE.md)。
 
 ## 尚未完成的真机验收
 

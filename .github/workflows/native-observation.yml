@@ -1,6 +1,11 @@
 name: Native launch and reference observation
 on:
   workflow_dispatch:
+    inputs:
+      reference_only:
+        description: Skip building our app; only observe the official reference
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -10,13 +15,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        if: ${{ !inputs.reference_only }}
       - uses: actions/setup-node@v4
+        if: ${{ !inputs.reference_only }}
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+        if: ${{ !inputs.reference_only }}
       - run: npm run tauri build -- --bundles app
+        if: ${{ !inputs.reference_only }}
       - name: Launch our native application
+        if: ${{ !inputs.reference_only }}
         run: python3 scripts/native-observation.py own
       - name: Observe official reference launch screen
         continue-on-error: true

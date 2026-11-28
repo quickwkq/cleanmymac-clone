@@ -257,6 +257,59 @@ pub fn launch_items(roots: &[PathBuf]) -> Vec<LaunchItem> {
 mod tests {
     use super::*;
     use tempfile::tempdir;
+    // Each rule gets an independently reported case. The expected path and
+    // selection boundary are specified here, not read back from rules().
+    fn assert_rule_boundary(id: &str, relative: &str, whole: bool) {
+        let tmp = tempdir().unwrap();
+        let root = tmp.path().join(relative);
+        fs::create_dir_all(root.join("target/nested")).unwrap();
+        fs::write(root.join("target/nested/data"), "payload").unwrap();
+        fs::write(tmp.path().join("unrelated"), "keep").unwrap();
+        let report = scan_rule(tmp.path(), id, &AtomicBool::new(false)).unwrap();
+        assert!(report.issues.is_empty());
+        assert_eq!(report.files.len(), 1);
+        let expected = if whole {
+            root.join("target")
+        } else {
+            root.join("target/nested/data")
+        };
+        assert_eq!(report.files[0].path, expected.canonicalize().unwrap());
+        assert_eq!(report.files[0].directory, whole);
+        assert_eq!(fs::read(tmp.path().join("unrelated")).unwrap(), b"keep");
+        let mut settings = crate::settings::Settings::default();
+        settings.add(&root.join("target/nested/data")).unwrap();
+        let ignored =
+            scan_rule_with_settings(tmp.path(), id, &AtomicBool::new(false), &settings).unwrap();
+        // A whole-directory rule must protect an ignored descendant as well.
+        assert!(ignored.files.is_empty());
+        let cancelled = scan_rule(tmp.path(), id, &AtomicBool::new(true)).unwrap();
+        assert!(cancelled.cancelled);
+        assert!(cancelled.files.is_empty());
+    }
+    #[test]
+    fn cache_rule_limits_scope_and_honors_ignored_files() {
+        assert_rule_boundary("cache", "Library/Caches", false);
+    }
+    #[test]
+    fn logs_rule_limits_scope_and_honors_ignored_files() {
+        assert_rule_boundary("logs", "Library/Logs", false);
+    }
+    #[test]
+    fn xcode_rule_keeps_whole_projects_and_ignored_descendants() {
+        assert_rule_boundary("xcode", "Library/Developer/Xcode/DerivedData", true);
+    }
+    #[test]
+    fn archives_rule_keeps_whole_days_and_ignored_descendants() {
+        assert_rule_boundary("archives", "Library/Developer/Xcode/Archives", true);
+    }
+    #[test]
+    fn ai_rule_keeps_whole_models_and_ignored_descendants() {
+        assert_rule_boundary("ai", ".cache/huggingface/hub", true);
+    }
+    #[test]
+    fn downloads_rule_limits_scope_and_honors_ignored_files() {
+        assert_rule_boundary("downloads", "Downloads", false);
+    }
     #[test]
     fn exact_related_files_and_traversal_rejection() {
         let tmp = tempdir().unwrap();

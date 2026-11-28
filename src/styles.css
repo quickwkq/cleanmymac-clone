@@ -85,7 +85,10 @@ button:not(:disabled):active {
   padding: 26px 14px 17px;
   background: #b47add06;
   border-right: 1px solid #ffffff0b;
-  min-height: 100vh;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  overflow-y: auto;
 }
 .brand {
   display: flex;
@@ -1724,5 +1727,48 @@ main {
   }
   .monitor-volumes > div {
     flex-wrap: wrap;
+  }
+}
+
+/* Leave the primary action visible in the usable area of a small Mac display. */
+@media (min-width: 761px) and (max-height: 740px) {
+  .topbar {
+    height: 58px;
+  }
+  .page-body {
+    padding-top: 12px;
+    padding-bottom: 20px;
+  }
+  .hero {
+    min-height: 300px;
+    padding: 5px 0 16px;
+  }
+  .hero-art {
+    height: 260px;
+  }
+  .hero-art .computer {
+    transform: scale(0.75) rotateY(-16deg) rotateX(7deg) rotateZ(-6deg);
+  }
+  .hero h1 {
+    font-size: 36px;
+    margin: 12px 0;
+  }
+  .hero-features {
+    gap: 13px;
+    margin-top: 20px;
+  }
+  .scan-footer {
+    min-height: 112px;
+  }
+  .nav-item {
+    min-height: 44px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .nav-break {
+    margin-top: 12px;
+  }
+  .brand {
+    padding-bottom: 18px;
   }
 }

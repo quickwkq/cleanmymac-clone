@@ -77,3 +77,4 @@
 | billing | 订阅、付款与营销通知 | 不适用 | 免费开源项目，不设置付款、试用限制或订阅提醒。 |
 
 本表由 `src/features.json` 生成。运行 `node scripts/features.mjs` 同步，不以导航入口存在作为完成证据。
+每项测试与待验收条件见 [逐项测试映射](TEST-COVERAGE.md)。

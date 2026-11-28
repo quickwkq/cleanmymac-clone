@@ -30,9 +30,39 @@ for (const feature of features) {
 rows.push(
   "",
   "本表由 `src/features.json` 生成。运行 `node scripts/features.mjs` 同步，不以导航入口存在作为完成证据。",
+  "每项测试与待验收条件见 [逐项测试映射](TEST-COVERAGE.md)。",
   "",
 );
 fs.writeFileSync(
   new URL("../docs/FEATURES.md", import.meta.url),
   rows.join("\n"),
+);
+const coverage = [
+  "# 逐项测试映射",
+  "",
+  "每项独立列出证据。同一底层测试可以覆盖多个入口，但不等于逐项完成原生验收。无测试的能力明确留空，未实现项不以占位界面测试宣称通过。",
+  "",
+  "具体执行结果及 CI 版本见 [验证记录](VALIDATION.md)。本表与功能状态共同来自 `src/features.json`。",
+  "",
+  "| ID | 自动化测试证据 | 验收范围与缺口 |",
+  "| --- | --- | --- |",
+];
+for (const feature of features) {
+  if (!Array.isArray(feature.tests) || !feature.acceptance)
+    throw new Error(`Missing validation: ${feature.id}`);
+  const evidence = feature.tests.map(({ file, name }) => {
+    const source = fs
+      .readFileSync(new URL(`../${file}`, import.meta.url), "utf8")
+      .split("\n");
+    const line = source.findIndex((text) => text.includes(name));
+    if (line < 0) throw new Error(`Missing test: ${file}: ${name}`);
+    return `[\`${name}\`](../${file}#L${line + 1})`;
+  });
+  coverage.push(
+    `| ${feature.id} | ${evidence.join("<br>") || "无专项测试"} | ${feature.acceptance} |`,
+  );
+}
+fs.writeFileSync(
+  new URL("../docs/TEST-COVERAGE.md", import.meta.url),
+  coverage.join("\n") + "\n",
 );
