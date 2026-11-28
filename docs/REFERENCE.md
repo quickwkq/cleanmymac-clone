@@ -61,3 +61,9 @@
 用户已确认 Rust + Tauri + React。Rust Anything 是现有代码逐步迁移到 Rust 的行为比对工具，不是从闭源二进制自动恢复完整产品的工具。这里没有原版源代码和可调用行为基准，因此采用公开功能规格、独立实现和针对测试夹具的验证。
 
 参考：[Rust Anything 项目说明](https://github.com/erkamyaman/rust-anything)。没有将其安装为全局代理配置，也没有声称通过其原版行为等价验证。
+
+## 官方交互源码核查（2026-11-28）
+
+再次检索 MacPaw 官方 GitHub，未找到 CleanMyMac 桌面 GUI 的公开交互源码。官方 `MacPaw/cleanmymac-cli` 仓库根目录仅有 LICENSE、README.md 和 SECURITY.md；README 明确说明 CLI 是 proprietary software，并区分其与桌面 GUI。因此该仓库不能用作图标、渐变、按钮状态或动画的源码依据，也不能将第三方同名项目当成官方代码。
+
+目前视觉实现仍是基于截图的独立近似，不应称为一比一还原。后续视觉验收应分别记录原版图标的形状/光照/材质、渐变色标与位置、按钮 normal/hover/pressed/disabled/focus 状态，以及过渡时长；没有可观察证据的项目保持未验证。
