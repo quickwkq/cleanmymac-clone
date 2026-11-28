@@ -1,4 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import SystemMonitor from "./SystemMonitor";
+import { listen } from "@tauri-apps/api/event";
 import {
   Sparkles,
   ShieldCheck,
@@ -196,6 +198,28 @@ export default function App() {
   const [review, setReview] = useState(false);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
+  useEffect(() => {
+    if (!native) return;
+    let disposed = false;
+    let stop: (() => void) | undefined;
+    void listen("open-monitor", () => {
+      if (!busyRef.current) {
+        setPage("performance");
+        setReview(false);
+        setResult(null);
+        setSelection(new Set());
+      }
+    })
+      .then((unlisten) => {
+        if (disposed) unlisten();
+        else stop = unlisten;
+      })
+      .catch(() => {});
+    return () => {
+      disposed = true;
+      stop?.();
+    };
+  }, []);
   const [operation, setOperation] = useState("");
   const [message, setMessage] = useState("");
   const [selection, setSelection] = useState<Set<string>>(new Set());
@@ -210,6 +234,45 @@ export default function App() {
   const [history, setHistory] = useState<Activity[]>([]);
   const [launchItems, setLaunchItems] = useState<LaunchItem[]>([]);
   const [showCoverage, setShowCoverage] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [ignored, setIgnored] = useState<string[]>([]);
+  useEffect(() => {
+    if (!plan && !task && !showCoverage && !showSettings) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
+    const focusable = () =>
+      Array.from(
+        dialog?.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex="0"]',
+        ) ?? [],
+      );
+    focusable()[0]?.focus();
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setPlan(null);
+        setTask(null);
+        setShowCoverage(false);
+        setShowSettings(false);
+      }
+      if (event.key === "Tab") {
+        const elements = focusable();
+        const first = elements[0];
+        const last = elements.at(-1);
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("keydown", handleKey);
+      previous?.focus();
+    };
+  }, [plan, task, showCoverage, showSettings]);
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       return JSON.parse(localStorage.getItem("cleanmac-favorites") || "[]");
@@ -420,6 +483,21 @@ export default function App() {
             )}
           </div>
           <div className="topbar-right">
+            <button
+              aria-label="扫描设置"
+              className="icon-button"
+              onClick={() => {
+                setShowSettings(true);
+                if (native)
+                  void run(
+                    "读取设置",
+                    () => call<string[]>("ignored_paths"),
+                    setIgnored,
+                  );
+              }}
+            >
+              <Settings2 size={18} />
+            </button>
             <span className="local-badge">
               <span />
               {native ? "本地运行" : "界面预览"}
@@ -556,6 +634,29 @@ export default function App() {
                 {bytes(selectedBytes)}
                 <small>文件夹容量未计入</small>
               </span>
+              <button
+                className="text-button"
+                disabled={busy || !selection.size}
+                onClick={() =>
+                  void run(
+                    "保存忽略规则",
+                    () =>
+                      call<string[]>("ignore_selected", {
+                        session: result.session,
+                        ids: [...selection],
+                      }),
+                    (paths) => {
+                      setIgnored(paths);
+                      setResult(null);
+                      setReview(false);
+                      setSelection(new Set());
+                      setMessage("已加入忽略列表；后续扫描会跳过这些项目。");
+                    },
+                  )
+                }
+              >
+                以后忽略这些项目
+              </button>
               <button
                 className="primary-button"
                 disabled={busy || !selection.size}
@@ -902,6 +1003,7 @@ export default function App() {
                 )}
                 {page === "performance" && (
                   <>
+                    <SystemMonitor />
                     <div className="tool-grid">
                       {maintenance.map((item) => (
                         <ToolCard
@@ -1246,6 +1348,55 @@ export default function App() {
             <p className="modal-footnote">
               MIT 开源许可 · 无订阅或功能付费墙 · 非 MacPaw 官方产品
             </p>
+          </section>
+        </div>
+      )}
+      {showSettings && (
+        <div className="modal-backdrop">
+          <section
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-title"
+          >
+            <button
+              className="modal-close"
+              aria-label="关闭扫描设置"
+              onClick={() => setShowSettings(false)}
+            >
+              <X size={20} />
+            </button>
+            <span className="eyebrow">SCAN PREFERENCES</span>
+            <h2 id="settings-title">忽略列表</h2>
+            <p>
+              在扫描明细中选择项目，再点击“以后忽略这些项目”。忽略子项目时，也会阻止清理包含它的整个文件夹。
+            </p>
+            {!native ? (
+              <p>浏览器预览不读取或保存本机设置。</p>
+            ) : ignored.length === 0 ? (
+              <p>还没有添加忽略项目。</p>
+            ) : (
+              <ul className="ignore-list">
+                {ignored.map((path) => (
+                  <li key={path}>
+                    <span>{path}</span>
+                    <button
+                      disabled={busy}
+                      aria-label={`移除忽略 ${path}`}
+                      onClick={() =>
+                        void run(
+                          "更新忽略列表",
+                          () => call<string[]>("remove_ignore", { path }),
+                          setIgnored,
+                        )
+                      }
+                    >
+                      <X size={16} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         </div>
       )}

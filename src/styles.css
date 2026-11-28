@@ -1601,3 +1601,118 @@ main {
     transition: none !important;
   }
 }
+
+.monitor-panel {
+  border: 1px solid #ffffff20;
+  border-radius: 16px;
+  padding: 23px;
+  margin-bottom: 24px;
+  background: #ffffff06;
+}
+.monitor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.monitor-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #bca6d0;
+}
+.monitor-grid span {
+  font-size: 11px;
+}
+.monitor-grid strong {
+  font-size: 24px;
+  font-weight: 500;
+  color: #f5e9ff;
+}
+.monitor-grid small {
+  font-size: 9px;
+  color: #ac92c2;
+  font-weight: 400;
+}
+.monitor-grid strong small {
+  margin-left: 4px;
+}
+.monitor-grid i {
+  height: 5px;
+  background: #ffffff12;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.monitor-grid b {
+  display: block;
+  height: 100%;
+  background: #b879dc;
+  border-radius: 4px;
+}
+.monitor-volumes {
+  margin-top: 22px;
+}
+.monitor-volumes > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  color: #bda6d0;
+  padding: 9px 0;
+  border-top: 1px solid #ffffff0d;
+}
+.monitor-volumes span {
+  flex: 1;
+}
+.monitor-volumes b {
+  font-weight: 400;
+}
+.monitor-panel > p {
+  font-size: 9px;
+  color: #9174aa;
+  margin-top: 17px;
+}
+.monitor-unavailable {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: #aa8dbe;
+  font-size: 11px;
+  margin-bottom: 25px;
+  padding: 15px;
+  border: 1px dashed #ffffff24;
+  border-radius: 12px;
+}
+.ignore-list {
+  list-style: none;
+  padding: 0;
+  margin-top: 18px;
+  max-height: 300px;
+  overflow: auto;
+}
+.ignore-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #eee4f3;
+  padding: 13px 0;
+}
+.ignore-list span {
+  flex: 1;
+  font-size: 11px;
+  color: #9d86aa;
+  overflow-wrap: anywhere;
+}
+.ignore-list button {
+  color: #b795c1;
+}
+.selection-footer {
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  .monitor-grid {
+    grid-template-columns: 1fr;
+  }
+  .monitor-volumes > div {
+    flex-wrap: wrap;
+  }
+}

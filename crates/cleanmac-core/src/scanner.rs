@@ -110,6 +110,24 @@ pub fn scan(
     limit: usize,
     cancel: &AtomicBool,
 ) -> Result<ScanReport, String> {
+    scan_with_settings(
+        root,
+        category,
+        include_hidden,
+        limit,
+        cancel,
+        &crate::settings::Settings::default(),
+    )
+}
+
+pub fn scan_with_settings(
+    root: &Path,
+    category: &str,
+    include_hidden: bool,
+    limit: usize,
+    cancel: &AtomicBool,
+    settings: &crate::settings::Settings,
+) -> Result<ScanReport, String> {
     let root = root
         .canonicalize()
         .map_err(|e| format!("{}: {e}", root.display()))?;
@@ -119,6 +137,9 @@ pub fn scan(
     let mut result = ScanReport::default();
     let mut stack = vec![root.clone()];
     while let Some(dir) = stack.pop() {
+        if settings.excludes(&dir) {
+            continue;
+        }
         if cancel.load(Ordering::Relaxed) {
             result.cancelled = true;
             break;
@@ -148,6 +169,9 @@ pub fn scan(
                 }
             };
             let path = entry.path();
+            if settings.excludes(&path) {
+                continue;
+            }
             if !include_hidden && entry.file_name().to_string_lossy().starts_with('.') {
                 continue;
             }
@@ -200,6 +224,28 @@ pub fn scan(
 mod tests {
     use super::*;
     use tempfile::tempdir;
+    #[test]
+    fn ignored_directory_is_not_traversed() {
+        let temp = tempdir().unwrap();
+        let root = temp.path().canonicalize().unwrap();
+        fs::create_dir(root.join("ignored")).unwrap();
+        fs::write(root.join("ignored/private"), b"secret").unwrap();
+        fs::write(root.join("visible"), b"ok").unwrap();
+        let settings = crate::settings::Settings {
+            ignored: vec![root.join("ignored")],
+        };
+        let report = scan_with_settings(
+            &root,
+            "files",
+            true,
+            100,
+            &AtomicBool::new(false),
+            &settings,
+        )
+        .unwrap();
+        assert_eq!(report.files.len(), 1);
+        assert_eq!(report.files[0].name, "visible");
+    }
     #[test]
     fn scans_real_files_and_omits_hidden_packages_links() {
         let temp = tempdir().unwrap();

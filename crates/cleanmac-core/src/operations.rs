@@ -7,10 +7,36 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
-pub fn preserve_duplicate_copy(groups: &[crate::analysis::DuplicateGroup], ids: &[String]) -> Result<(), String> {
+pub fn preserve_duplicate_copy(
+    groups: &[crate::analysis::DuplicateGroup],
+    ids: &[String],
+) -> Result<(), String> {
     for group in groups {
         if !group.ids.is_empty() && group.ids.iter().all(|id| ids.contains(id)) {
             return Err("每组重复文件至少保留一份".into());
+        }
+    }
+    Ok(())
+}
+
+pub fn validate_retained_copies(
+    groups: &[crate::analysis::DuplicateGroup],
+    ids: &[String],
+    files: &[FileRecord],
+) -> Result<(), String> {
+    preserve_duplicate_copy(groups, ids)?;
+    for group in groups {
+        if !group.ids.iter().any(|id| ids.contains(id)) {
+            continue;
+        }
+        let valid = group.ids.iter().filter(|id| !ids.contains(id)).any(|id| {
+            files
+                .iter()
+                .find(|f| &f.id == id)
+                .is_some_and(|file| file.validate().is_ok())
+        });
+        if !valid {
+            return Err("要保留的重复副本已丢失或变化，请重新扫描".into());
         }
     }
     Ok(())
@@ -189,12 +215,41 @@ mod tests {
     #[test]
     fn deleting_all_duplicates_or_last_survivor_is_rejected() {
         use crate::analysis::DuplicateGroup;
-        let mut group = DuplicateGroup { ids: vec!["a".into(), "b".into()], redundant_bytes: 4 };
+        let mut group = DuplicateGroup {
+            ids: vec!["a".into(), "b".into()],
+            redundant_bytes: 4,
+        };
         assert!(preserve_duplicate_copy(&[group.clone()], &["a".into()]).is_ok());
         assert!(preserve_duplicate_copy(&[group.clone()], &["a".into(), "b".into()]).is_err());
         group.ids.remove(0);
         assert!(preserve_duplicate_copy(&[group], &["b".into()]).is_err());
-        assert!(preserve_duplicate_copy(&[DuplicateGroup { ids: vec![], redundant_bytes: 0 }], &["unrelated".into()]).is_ok());
+        assert!(preserve_duplicate_copy(
+            &[DuplicateGroup {
+                ids: vec![],
+                redundant_bytes: 0
+            }],
+            &["unrelated".into()]
+        )
+        .is_ok());
+    }
+    #[test]
+    fn deleting_duplicate_requires_an_unchanged_surviving_copy() {
+        let temp = tempdir().unwrap();
+        let root = temp.path().canonicalize().unwrap();
+        for name in ["a", "b"] {
+            fs::write(root.join(name), b"same").unwrap();
+        }
+        let files: Vec<_> = ["a", "b"]
+            .iter()
+            .map(|name| FileRecord::capture(&root.join(name), &root, "files").unwrap())
+            .collect();
+        let groups = vec![crate::analysis::DuplicateGroup {
+            ids: files.iter().map(|f| f.id.clone()).collect(),
+            redundant_bytes: 4,
+        }];
+        assert!(validate_retained_copies(&groups, &[files[0].id.clone()], &files).is_ok());
+        fs::remove_file(&files[1].path).unwrap();
+        assert!(validate_retained_copies(&groups, &[files[0].id.clone()], &files).is_err());
     }
     #[test]
     fn plans_reject_unknown_and_protected_targets() {

@@ -362,14 +362,14 @@
   {
     "id": "menu-cpu",
     "name": "菜单栏 CPU 监控",
-    "status": "pending",
-    "note": "尚未实现系统采样与菜单栏面板。"
+    "status": "partial",
+    "note": "已实现真实 CPU 采样、应用内面板和菜单栏提示；温度、进程排行与真机验收待补齐。"
   },
   {
     "id": "menu-ram",
     "name": "菜单栏内存监控",
-    "status": "pending",
-    "note": "尚未实现内存压力与进程用量采样。"
+    "status": "partial",
+    "note": "已实现内存总量、已用、交换空间与菜单栏提示；压力和进程用量待补齐。"
   },
   {
     "id": "menu-battery",
@@ -380,14 +380,14 @@
   {
     "id": "menu-storage",
     "name": "菜单栏磁盘监控",
-    "status": "pending",
-    "note": "空间扫描不等于实时磁盘健康监控。"
+    "status": "partial",
+    "note": "已实现卷列表、总量和可用空间；健康、温度及告警尚未实现。"
   },
   {
     "id": "menu-network",
     "name": "网络速度与连接监控",
-    "status": "pending",
-    "note": "尚未实现网卡计数器、速率与测速。"
+    "status": "partial",
+    "note": "已实现非回环网卡流量合计；虚拟网卡可能重复计数，尚未实现单网卡选择和测速。"
   },
   {
     "id": "menu-devices",
@@ -405,7 +405,7 @@
     "id": "ignore",
     "name": "扫描忽略规则与配置",
     "status": "partial",
-    "note": "固定跳过符号链接、应用包等；用户自定义忽略列表尚未实现。"
+    "note": "已保存文件/目录忽略列表，扫描前跳过，防止通过删除父目录绕过；尚未支持按类型和模块配置。"
   },
   {
     "id": "billing",

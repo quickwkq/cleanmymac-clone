@@ -10,6 +10,7 @@ use std::{
         Arc, Mutex,
     },
 };
+use tauri::{Emitter, Manager};
 
 #[derive(Clone, Serialize, Default)]
 struct ScanResponse {
@@ -32,6 +33,7 @@ struct Engine {
     cancel: AtomicBool,
     busy: AtomicBool,
     sequence: AtomicU64,
+    monitor: Mutex<Option<cleanmac_core::monitor::SystemSnapshot>>,
 }
 struct Busy(Arc<Engine>);
 impl Drop for Busy {
@@ -54,6 +56,9 @@ fn home() -> Result<PathBuf, String> {
 fn history_path() -> Result<PathBuf, String> {
     Ok(home()?.join("Library/Application Support/CleanMac/activity.json"))
 }
+fn settings_path() -> Result<PathBuf, String> {
+    Ok(home()?.join("Library/Application Support/CleanMac/settings.json"))
+}
 
 #[tauri::command]
 async fn scan_module(
@@ -67,6 +72,7 @@ async fn scan_module(
     tauri::async_runtime::spawn_blocking(move || {
         let _guard = guard;
         let home = home()?;
+        let settings = cleanmac_core::settings::Settings::load(&settings_path()?)?;
         let mut output = ScanResponse::default();
         let root = if let Some(path) = path {
             PathBuf::from(path)
@@ -78,7 +84,7 @@ async fn scan_module(
         match module.as_str() {
             "smart" => {
                 for rule in ["cache", "logs", "downloads"] {
-                    match catalog::scan_rule(&home, rule, &engine.cancel) {
+                    match catalog::scan_rule_with_settings(&home, rule, &engine.cancel, &settings) {
                         Ok(mut report) => {
                             output.report.files.append(&mut report.files);
                             output.report.issues.append(&mut report.issues);
@@ -101,6 +107,9 @@ async fn scan_module(
                     &[PathBuf::from("/Applications"), home.join("Applications")],
                     &home,
                 )? {
+                    if settings.protects(&app.path) {
+                        continue;
+                    }
                     let parent = app.path.parent().ok_or("无效应用路径")?;
                     match FileRecord::capture(&app.path, parent, &app.bundle_id) {
                         Ok(mut file) => {
@@ -110,6 +119,9 @@ async fn scan_module(
                         Err(e) => output.report.issues.push(e),
                     }
                     for path in app.related {
+                        if settings.protects(&path) {
+                            continue;
+                        }
                         match FileRecord::capture(&path, &home, &app.bundle_id) {
                             Ok(file) => output.report.files.push(file),
                             Err(e) => output.report.issues.push(e),
@@ -118,11 +130,18 @@ async fn scan_module(
                 }
             }
             "files" | "duplicates" | "similar" | "space" => {
-                output.report =
-                    cleanmac_core::scan(&root, "files", false, 100_000, &engine.cancel)?;
+                output.report = cleanmac_core::scan_with_settings(
+                    &root,
+                    "files",
+                    false,
+                    100_000,
+                    &engine.cancel,
+                    &settings,
+                )?;
             }
             rule => {
-                output.report = catalog::scan_rule(&home, rule, &engine.cancel)?;
+                output.report =
+                    catalog::scan_rule_with_settings(&home, rule, &engine.cancel, &settings)?;
             }
         }
         if (module == "duplicates" || module == "smart") && !output.report.cancelled {
@@ -210,8 +229,16 @@ fn prepare_trash(
     if state.result.session != session {
         return Err("扫描结果已过期".into());
     }
-    operations::preserve_duplicate_copy(&state.result.duplicates, &ids)?;
+    operations::validate_retained_copies(
+        &state.result.duplicates,
+        &ids,
+        &state.result.report.files,
+    )?;
     let files = operations::plan(&state.result.report.files, &ids, &home()?)?;
+    let settings = cleanmac_core::settings::Settings::load(&settings_path()?)?;
+    if files.iter().any(|f| settings.protects(&f.path)) {
+        return Err("选中项目包含忽略列表中的内容".into());
+    }
     let token = engine.sequence.fetch_add(1, Ordering::SeqCst) + 1;
     state.plan = Some((token, files.clone()));
     Ok(PlanResponse { token, files })
@@ -229,6 +256,15 @@ async fn commit_trash(
         let (expected, files) = state.plan.take().ok_or("没有待确认的清理计划")?;
         if token != expected {
             return Err("清理计划已过期".into());
+        }
+        operations::validate_retained_copies(
+            &state.result.duplicates,
+            &files.iter().map(|f| f.id.clone()).collect::<Vec<_>>(),
+            &state.result.report.files,
+        )?;
+        let settings = cleanmac_core::settings::Settings::load(&settings_path()?)?;
+        if files.iter().any(|f| settings.protects(&f.path)) {
+            return Err("忽略规则已变化，请重新扫描".into());
         }
         let history = history_path()?;
         operations::read_history(&history)?;
@@ -416,10 +452,117 @@ fn open_settings(section: String) -> Result<(), String> {
     }
 }
 
+#[tauri::command]
+async fn system_snapshot(
+    engine: tauri::State<'_, Arc<Engine>>,
+) -> Result<cleanmac_core::monitor::SystemSnapshot, String> {
+    let cached = engine.monitor.lock().map_err(|e| e.to_string())?.clone();
+    if let Some(snapshot) = cached {
+        return Ok(snapshot);
+    }
+    tauri::async_runtime::spawn_blocking(cleanmac_core::monitor::sample)
+        .await
+        .map_err(|e| e.to_string())
+}
+#[tauri::command]
+fn ignored_paths() -> Result<Vec<PathBuf>, String> {
+    Ok(cleanmac_core::settings::Settings::load(&settings_path()?)?.ignored)
+}
+#[tauri::command]
+fn ignore_selected(
+    engine: tauri::State<'_, Arc<Engine>>,
+    session: u64,
+    ids: Vec<String>,
+) -> Result<Vec<PathBuf>, String> {
+    let _guard = enter(engine.inner())?;
+    let mut state = engine.session.lock().map_err(|e| e.to_string())?;
+    if state.result.session != session {
+        return Err("扫描结果已过期".into());
+    }
+    let mut settings = cleanmac_core::settings::Settings::load(&settings_path()?)?;
+    for id in ids {
+        let file = state
+            .result
+            .report
+            .files
+            .iter()
+            .find(|f| f.id == id)
+            .ok_or("未知项目")?;
+        settings.add(&file.path)?;
+    }
+    settings.save(&settings_path()?)?;
+    *state = Session::default();
+    Ok(settings.ignored)
+}
+#[tauri::command]
+fn remove_ignore(
+    engine: tauri::State<'_, Arc<Engine>>,
+    path: String,
+) -> Result<Vec<PathBuf>, String> {
+    let _guard = enter(engine.inner())?;
+    let mut settings = cleanmac_core::settings::Settings::load(&settings_path()?)?;
+    settings.ignored.retain(|p| p != &PathBuf::from(&path));
+    settings.save(&settings_path()?)?;
+    Ok(settings.ignored)
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(Arc::new(Engine::default()))
+        .setup(|app| {
+            let menu = tauri::menu::MenuBuilder::new(app)
+                .text("show", "显示 CleanMac")
+                .text("monitor", "查看系统监控")
+                .separator()
+                .text("quit", "退出 CleanMac")
+                .build()?;
+            let mut tray = tauri::tray::TrayIconBuilder::with_id("cleanmac")
+                .tooltip("CleanMac · 正在读取系统指标")
+                .menu(&menu)
+                .on_menu_event(|app, event| match event.id.as_ref() {
+                    "quit" => app.exit(0),
+                    "show" | "monitor" => {
+                        if let Some(window) = app.get_webview_window("main") {
+                            let _ = window.show();
+                            let _ = window.set_focus();
+                        }
+                        if event.id.as_ref() == "monitor" {
+                            let _ = app.emit("open-monitor", ());
+                        }
+                    }
+                    _ => {}
+                });
+            if let Some(icon) = app.default_window_icon() {
+                tray = tray.icon(icon.clone());
+            }
+            tray.build(app)?;
+            let handle = app.handle().clone();
+            let engine = app.state::<Arc<Engine>>().inner().clone();
+            std::thread::spawn(move || loop {
+                let snapshot = cleanmac_core::monitor::sample();
+                let tooltip = format!(
+                    "CleanMac · CPU {:.0}% · RAM {:.1}/{:.1} GB",
+                    snapshot.cpu_percent,
+                    snapshot.memory_used as f64 / 1_073_741_824.0,
+                    snapshot.memory_total as f64 / 1_073_741_824.0
+                );
+                if let Some(tray) = handle.tray_by_id("cleanmac") {
+                    let _ = tray.set_tooltip(Some(tooltip));
+                }
+                if let Ok(mut current) = engine.monitor.lock() {
+                    *current = Some(snapshot);
+                }
+                std::thread::sleep(std::time::Duration::from_secs(5));
+            });
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                let _ = window.hide();
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             scan_module,
             cancel_scan,
@@ -432,7 +575,11 @@ fn main() {
             run_maintenance,
             malware_scan,
             check_updates,
-            open_settings
+            open_settings,
+            system_snapshot,
+            ignored_paths,
+            ignore_selected,
+            remove_ignore
         ])
         .run(tauri::generate_context!())
         .expect("CleanMac failed to launch");

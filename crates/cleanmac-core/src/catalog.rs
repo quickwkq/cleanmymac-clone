@@ -1,4 +1,4 @@
-use crate::{scan, FileRecord, ScanReport};
+use crate::{FileRecord, ScanReport};
 use serde::Serialize;
 use std::{
     fs,
@@ -69,6 +69,14 @@ pub fn rules() -> Vec<Rule> {
 }
 
 pub fn scan_rule(home: &Path, id: &str, cancel: &AtomicBool) -> Result<ScanReport, String> {
+    scan_rule_with_settings(home, id, cancel, &crate::settings::Settings::default())
+}
+pub fn scan_rule_with_settings(
+    home: &Path,
+    id: &str,
+    cancel: &AtomicBool,
+    settings: &crate::settings::Settings,
+) -> Result<ScanReport, String> {
     let rule = rules()
         .into_iter()
         .find(|r| r.id == id)
@@ -81,11 +89,14 @@ pub fn scan_rule(home: &Path, id: &str, cancel: &AtomicBool) -> Result<ScanRepor
         return Err("规则路径已重定向到用户目录外".into());
     }
     if !rule.whole_children {
-        return scan(&root, id, true, 100_000, cancel);
+        return crate::scan_with_settings(&root, id, true, 100_000, cancel, settings);
     }
     let mut report = ScanReport::default();
     for entry in fs::read_dir(&root).map_err(|e| e.to_string())? {
         let entry = entry.map_err(|e| e.to_string())?;
+        if settings.protects(&entry.path()) {
+            continue;
+        }
         if cancel.load(std::sync::atomic::Ordering::Relaxed) {
             report.cancelled = true;
             break;
@@ -119,6 +130,9 @@ fn identifier_valid(id: &str) -> bool {
         && !id.starts_with('.')
 }
 pub fn related_files(home: &Path, id: &str) -> Vec<PathBuf> {
+    let Ok(home) = home.canonicalize() else {
+        return vec![];
+    };
     if !identifier_valid(id) {
         return vec![];
     }
@@ -140,6 +154,7 @@ pub fn applications(roots: &[PathBuf], home: &Path) -> Result<Vec<AppRecord>, St
         if !root.exists() {
             continue;
         }
+        let root = root.canonicalize().map_err(|e| e.to_string())?;
         let children = fs::read_dir(&root).map_err(|e| e.to_string())?;
         for child in children {
             let path = child.map_err(|e| e.to_string())?.path();
