@@ -41,3 +41,15 @@ Rust 核心已扩展为 29 项、前端 8 项、扩展逻辑 3 项、浏览器�
 10. Chrome 扩展实装，核对重新打开关闭标签、音频状态变化、浏览器重启及扩展更新。
 
 Linux 测试通过和 macOS 编译通过都不能替代以上验收。不把待验收项记为功能完全完成。
+
+## 0.2.0 下载后无法打开的问题
+
+此前的 CI 本机启动没有覆盖浏览器下载后的 Gatekeeper 校验。对历史构建的真实 ZIP 下载、解压后执行严格验签，发现只有链接器对可执行文件的签名：`Info.plist=not bound`、`Sealed Resources=none`，完整应用校验失败，报 `code has no resources but signature indicates they must be present`。
+
+[旧包审计记录](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46143575792) 中，对独立测试副本重新签完整应用后，严格验签成功；Gatekeeper 仍拒绝未公证开发包。这分别验证了包完整性问题与发布信任限制，不能混为一谈。
+
+0.2.1 在 Tauri 配置中明确使用完整应用 ad-hoc 签名，并在打包流程新增：压缩前验签、ZIP 解压后验签、Finder 重复下载名称验签、解压应用启动、模拟下载标记下的安全评估记录、修改 Info.plist 后必须验签失败。完整 Apple Developer ID 签名与公证发布仍未完成；[安装说明](INSTALL-macOS.md) 说明单个应用的系统允许流程。
+
+[0.2.1 构建与打包验证](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46143841626) 已通过：压缩前、解压后及重命名后的严格验签均成功，解压的应用实际启动并截图；修改 Info.plist 后验签正确失败。新鲜 macOS runner 上给同一构建添加下载隔离标记后，[首次打开观察](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46144257175) 显示正常的“Apple 无法验证应用”提示，未再出现旧包的资源签名损坏错误。此提示仍需用户对开发版单独允许。
+
+[全新系统环境的放行入口观察](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46144399657) 已确认：关闭首次提示后，隐私与安全性底部显示 CleanMac 的单应用 `Open Anyway` 按钮。没有修改系统全局安全策略，也没有清除下载隔离标记。
