@@ -51,7 +51,7 @@
 | appstore-update | 无专项测试 | 未实现，未验收。 |
 | macos-update | 无专项测试 | 未实现，未验收。 |
 | large-old | [`scans_real_files_and_omits_hidden_packages_links`](../crates/cleanmac-core/src/scanner.rs#L250)<br>[`large and old filters respect byte and age boundaries`](../src/App.test.tsx#L111) | 待验收：原生选择器、外置卷、权限拒绝及大数据集性能。 |
-| duplicates | [`duplicate_detection_compares_content_and_excludes_hardlinks`](../crates/cleanmac-core/src/analysis.rs#L175)<br>[`duplicate_scan_reports_deleted_input`](../crates/cleanmac-core/src/analysis.rs#L190)<br>[`deleting_all_duplicates_or_last_survivor_is_rejected`](../crates/cleanmac-core/src/operations.rs#L216)<br>[`deleting_duplicate_requires_an_unchanged_surviving_copy`](../crates/cleanmac-core/src/operations.rs#L236) | 待验收：原生清理后的最后副本、Finder 恢复及变化中的文件。 |
+| duplicates | [`duplicate_detection_compares_content_and_excludes_hardlinks`](../crates/cleanmac-core/src/analysis.rs#L175)<br>[`duplicate_scan_reports_deleted_input`](../crates/cleanmac-core/src/analysis.rs#L190)<br>[`deleting_all_duplicates_or_last_survivor_is_rejected`](../crates/cleanmac-core/src/operations.rs#L216)<br>[`deleting_duplicate_requires_an_unchanged_surviving_copy`](../crates/cleanmac-core/src/operations.rs#L236)<br>[`bulk selection preserves one duplicate even across pages`](../src/Interactions.test.tsx#L55) | 待验收：原生清理后的最后副本、Finder 恢复及变化中的文件。 |
 | similar | [`image_comparison_is_bounded`](../crates/cleanmac-core/src/analysis.rs#L218) | 待验收：照片质量、误匹配及方向变化；未覆盖 HEIC/RAW。 |
 | downloads | [`downloads_rule_limits_scope_and_honors_ignored_files`](../crates/cleanmac-core/src/catalog.rs#L310) | 待验收：实际下载目录权限和恢复；下载来源归属未实现。 |
 | space | [`space_map_aggregates_direct_children`](../crates/cleanmac-core/src/analysis.rs#L204) | 测试仅覆盖逻辑大小汇总；APFS 独占大小和多级地图未验收。 |
@@ -62,7 +62,7 @@
 | email | 无专项测试 | 未实现，未验收。 |
 | browser | [`duplicates retain exact URL semantics including fragments`](../browser-extension/logic.test.js#L4)<br>[`close preserves one copy and all protected tabs`](../browser-extension/logic.test.js#L14)<br>[`stale tabs need an observed timestamp and remain protected`](../browser-extension/logic.test.js#L24)<br>[`installed extension confirms closing, retains a duplicate and protects pinned tabs`](../tests/extension.spec.ts#L4) | 纯逻辑及 Chromium 实装的确认/取消、保留副本与固定标签保护已测试；休眠、多窗口、确认期间状态变化和正式 Chrome 实装待验收。 |
 | screen | 无专项测试 | 未实现，未验收。 |
-| tools | [`desktop preview is honest, navigable, and has no overflow`](../tests/preview.spec.ts#L2) | 仅导航和布局有自动化覆盖；收藏持久化和检索未专项验收。 |
+| tools | [`tools search and favorites persist while pending actions stay disabled`](../src/Interactions.test.tsx#L129)<br>[`invalid favorite storage recovers to an empty list`](../src/Interactions.test.tsx#L147)<br>[`module artwork, tool search and favorites survive navigation`](../tests/interaction.spec.ts#L155) | 检索、收藏重载、异常存储和未实现入口禁用通过组件/浏览器测试；macOS VoiceOver 及跨设备同步不在此验收范围。 |
 | activity | [`partial_failures_are_preserved_in_history`](../crates/cleanmac-core/src/operations.rs#L304) | 测试注入移动函数；真实文件操作后的历史持久化和写入失败待验收。 |
 | health | 无专项测试 | 未实现，未验收。 |
 | insights | 无专项测试 | 未实现，未验收。 |

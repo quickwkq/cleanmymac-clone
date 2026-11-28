@@ -462,6 +462,10 @@
       {
         "file": "crates/cleanmac-core/src/operations.rs",
         "name": "deleting_duplicate_requires_an_unchanged_surviving_copy"
+      },
+      {
+        "file": "src/Interactions.test.tsx",
+        "name": "bulk selection preserves one duplicate even across pages"
       }
     ],
     "acceptance": "待验收：原生清理后的最后副本、Finder 恢复及变化中的文件。"
@@ -581,15 +585,23 @@
   {
     "id": "tools",
     "name": "工具检索与收藏",
-    "status": "partial",
-    "note": "工具直达与本地收藏已实现，完整工具搜索待补齐。",
+    "status": "implemented",
+    "note": "15 个入口支持名称/说明检索、可用筛选与本地收藏；未实现工具禁用并标记。各工具执行能力单独列项。",
     "tests": [
       {
-        "file": "tests/preview.spec.ts",
-        "name": "desktop preview is honest, navigable, and has no overflow"
+        "file": "src/Interactions.test.tsx",
+        "name": "tools search and favorites persist while pending actions stay disabled"
+      },
+      {
+        "file": "src/Interactions.test.tsx",
+        "name": "invalid favorite storage recovers to an empty list"
+      },
+      {
+        "file": "tests/interaction.spec.ts",
+        "name": "module artwork, tool search and favorites survive navigation"
       }
     ],
-    "acceptance": "仅导航和布局有自动化覆盖；收藏持久化和检索未专项验收。"
+    "acceptance": "检索、收藏重载、异常存储和未实现入口禁用通过组件/浏览器测试；macOS VoiceOver 及跨设备同步不在此验收范围。"
   },
   {
     "id": "activity",

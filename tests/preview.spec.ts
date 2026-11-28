@@ -11,7 +11,10 @@ test("desktop preview is honest, navigable, and has no overflow", async ({
   await page.getByRole("button", { name: "扫描", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("浏览器界面预览");
   await page.getByRole("button", { name: "关闭提示" }).click();
-  await page.screenshot({ path: "docs/screenshots/smart-care.png" });
+  await page.screenshot({
+    animations: "disabled",
+    path: "docs/screenshots/smart-care.png",
+  });
   for (const name of [
     "空间清理",
     "安全保护",
@@ -29,7 +32,11 @@ test("desktop preview is honest, navigable, and has no overflow", async ({
     ).toBeVisible();
   }
   await page.getByRole("button", { name: "我的工具", exact: true }).click();
-  await page.screenshot({ path: "docs/screenshots/tools.png", fullPage: true });
+  await page.screenshot({
+    animations: "disabled",
+    path: "docs/screenshots/tools.png",
+    fullPage: true,
+  });
   await page.getByRole("button", { name: "查看功能进度" }).click();
   await expect(page.getByRole("dialog")).toContainText("功能实现进度");
   expect(errors).toEqual([]);
@@ -64,5 +71,8 @@ test("small Mac usable area keeps the full scan button above the fold", async ({
     .getByRole("button", { name: "扫描", exact: true })
     .boundingBox();
   expect(scan!.y + scan!.height).toBeLessThanOrEqual(640);
-  await page.screenshot({ path: "docs/screenshots/small-display.png" });
+  await page.screenshot({
+    animations: "disabled",
+    path: "docs/screenshots/small-display.png",
+  });
 });

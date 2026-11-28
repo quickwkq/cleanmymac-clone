@@ -26,7 +26,7 @@
 | My Clutter | Large Files、Duplicates、Similar Images、Downloads，用户目录选择 | 已有对应核心分析；图片格式和来源识别不完整 |
 | Space Lens | Visual Storage Map、Hidden Files Uncovered、Large Folders Overview，卷选择 | 当前为一级条形汇总，尚未对齐多级空间图 |
 | Cloud Cleanup | iCloud、Google Drive、OneDrive、Dropbox 连接入口 | 均未连接，明确标为未实现 |
-| My Tools | 搜索框及卡片；Browser Care、Screen Cleaning、Email Cleanup、AI Clutter、App Leftovers、Updater、Permissions、Background Items、Downloads | 已有部分工具入口与收藏；目录和检索未完整对齐 |
+| My Tools | 搜索框及卡片；Browser Care、Screen Cleaning、Email Cleanup、AI Clutter、App Leftovers、Updater、Permissions、Background Items、Downloads | 已实现 15 个入口、搜索、可用筛选与持久收藏；各入口实际能力单独标注 |
 | My Activity | Mac Health、设备与卷、建议、空间与时间统计、订阅解锁说明 | 当前只有真实本地文件操作历史；健康评分和节省时间未实现 |
 
 部分页面截图受到账号激活弹窗及 Bluetooth 权限请求遮挡；页面内容同时通过可访问性树核实。观察到入口和说明不等于成功执行对应功能。原版在该临时虚拟机显示的健康分数和容量不是本项目的测试预期值。
@@ -40,7 +40,7 @@
 - 应用管理先显示汇总，再进入应用与关联资源。文件整理包含不同检测方式，不能仅凭文件名判断重复。
 - 云端服务需要授权和明确同步语义，不能用本地删除按钮冒充云端移除或取消同步。
 
-当前 React 实现复用了这一流程结构，选择项默认为空，并增加独立清理确认。空间图当前为条形图，尚未实现原版多级圆形图。扫描动画、过渡、键盘体验与多显示器布局尚需实机对照。
+当前 React 实现复用了这一流程结构，选择项默认为空，并增加独立清理确认。空间图当前为条形图，尚未实现原版多级圆形图。0.3.0 已加入扫描动画、页面过渡、三栏明细和键盘操作，见 [本轮界面改进](UI-REFINEMENT.md)；多显示器、VoiceOver 与原版付费执行流程仍需实机对照。
 
 ## 来源
 

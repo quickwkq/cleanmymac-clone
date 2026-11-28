@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import SystemMonitor from "./SystemMonitor";
+import FileReview from "./FileReview";
+import ToolsGallery from "./ToolsGallery";
+import ScanProgress from "./ScanProgress";
+import ModuleArtwork from "./ModuleArtwork";
+import packageInfo from "../package.json";
 import { listen } from "@tauri-apps/api/event";
 import {
   Sparkles,
@@ -14,13 +19,11 @@ import {
   Search,
   ArrowLeft,
   ChevronRight,
-  Check,
   CircleHelp,
   HardDrive,
   ScanLine,
   Monitor,
   Trash2,
-  File,
   X,
   RefreshCw,
   Settings2,
@@ -29,9 +32,7 @@ import {
   Download,
   AppWindow,
   Terminal,
-  ExternalLink,
   Star,
-  Mail,
   Globe,
   CircleAlert,
   LockKeyhole,
@@ -43,7 +44,6 @@ import {
   chooseFolder,
   native,
   bytes,
-  filterFiles,
   type ScanResult,
   type FileRecord,
   type Activity,
@@ -221,6 +221,14 @@ export default function App() {
     };
   }, []);
   const [operation, setOperation] = useState("");
+  const [scanStage, setScanStage] = useState<"selecting" | "scanning">(
+    "scanning",
+  );
+  const [cancelling, setCancelling] = useState(false);
+  const [completion, setCompletion] = useState<{
+    moved: number;
+    failed: number;
+  } | null>(null);
   const [message, setMessage] = useState("");
   const [selection, setSelection] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState("all");
@@ -273,13 +281,6 @@ export default function App() {
       previous?.focus();
     };
   }, [plan, task, showCoverage, showSettings]);
-  const [favorites, setFavorites] = useState<string[]>(() => {
-    try {
-      return JSON.parse(localStorage.getItem("cleanmac-favorites") || "[]");
-    } catch {
-      return [];
-    }
-  });
   const current = navigation.find((n) => n.id === page)!;
   const total =
     result?.report.files.reduce(
@@ -290,7 +291,6 @@ export default function App() {
     result?.report.files
       .filter((f) => selection.has(f.id))
       .reduce((sum, f) => sum + (f.directory ? 0 : f.size), 0) ?? 0;
-  const files = result ? filterFiles(result, filter, query) : [];
 
   async function run<T>(
     name: string,
@@ -314,7 +314,8 @@ export default function App() {
     }
   }
   function navigate(next: Page) {
-    if (busy) return;
+    if (busy || next === page) return;
+    setCompletion(null);
     setPage(next);
     setReview(false);
     setResult(null);
@@ -342,13 +343,17 @@ export default function App() {
     await run(
       "正在扫描",
       async () => {
+        setCancelling(false);
+        setCompletion(null);
         let path: string | null = null;
         if (
           ["files", "duplicates", "similar", "space"].includes(selectedModule)
         ) {
+          setScanStage("selecting");
           path = await chooseFolder();
           if (!path) return null;
         }
+        setScanStage("scanning");
         return call<ScanResult>("scan_module", {
           module: selectedModule,
           path,
@@ -371,20 +376,63 @@ export default function App() {
       },
     );
   }
-  function toggle(id: string) {
-    setSelection((previous) => {
-      const next = new Set(previous);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  async function cancelScan() {
+    if (cancelling || scanStage !== "scanning") return;
+    setCancelling(true);
+    try {
+      await call("cancel_scan");
+    } catch (error) {
+      setMessage(String(error));
+      setCancelling(false);
+    }
   }
-  function favorite(id: string) {
-    const next = favorites.includes(id)
-      ? favorites.filter((v) => v !== id)
-      : [...favorites, id];
-    setFavorites(next);
-    localStorage.setItem("cleanmac-favorites", JSON.stringify(next));
+  function openTool(id: string) {
+    if (busyRef.current) return;
+    if (id === "updater") {
+      void run(
+        "检查 Homebrew 更新",
+        () => call<string>("check_updates"),
+        setMessage,
+      );
+      return;
+    }
+    if (id === "permissions") {
+      void run("打开隐私设置", () =>
+        call("open_settings", { section: "privacy" }),
+      );
+      return;
+    }
+    if (id === "browser") {
+      setMessage(
+        "请先安装 CleanMac Tab Care 浏览器扩展，再通过浏览器工具栏整理标签。安装方法见项目的扩展使用说明。",
+      );
+      return;
+    }
+    if (id === "dns") {
+      navigate("performance");
+      setTask(maintenance[0]);
+      return;
+    }
+    if (id === "background") {
+      navigate("performance");
+      void run(
+        "读取后台项目",
+        () => call<LaunchItem[]>("background_items"),
+        setLaunchItems,
+      );
+      return;
+    }
+    const destination: Page =
+      id === "applications"
+        ? "applications"
+        : id === "space"
+          ? "space"
+          : ["cache", "ai", "xcode"].includes(id)
+            ? "cleanup"
+            : "clutter";
+    navigate(destination);
+    if (destination === "cleanup") setRule(id);
+    void scan(id);
   }
   async function executeTrash() {
     if (!plan) return;
@@ -418,8 +466,12 @@ export default function App() {
             },
         );
         setSelection(new Set());
+        setCompletion({
+          moved: moved.size,
+          failed: events.filter((e) => !e.success).length,
+        });
         setMessage(
-          `已处理 ${moved.size} 项。${events
+          `${events
             .filter((e) => !e.success)
             .map((e) => `${e.path}：${e.message}`)
             .join("\n")}`,
@@ -436,9 +488,12 @@ export default function App() {
   ].includes(page);
 
   return (
-    <div className={`app ${review ? "reviewing" : ""}`}>
+    <div
+      data-page={page}
+      className={`app theme-${page} ${native ? "native-shell" : ""} ${review ? "reviewing" : result ? "compact-nav" : ""}`}
+    >
       <aside className="sidebar">
-        <div className="brand">
+        <div className="brand" data-tauri-drag-region>
           <span className="brand-mark">
             <Sparkles size={18} />
           </span>
@@ -462,17 +517,25 @@ export default function App() {
             </button>
           ))}
         </nav>
-        <button className="sidebar-foot" onClick={() => setShowCoverage(true)}>
+        <button
+          disabled={busy}
+          className="sidebar-foot"
+          onClick={() => setShowCoverage(true)}
+        >
           <CircleHelp size={16} />
           <span>功能进度与版本</span>
-          <span className="version">0.2.1</span>
+          <span className="version">{packageInfo.version}</span>
         </button>
       </aside>
       <main className={review ? "detail-surface" : ""}>
-        <header className="topbar">
+        <header className="topbar" data-tauri-drag-region>
           <div>
             {review ? (
-              <button className="text-button" onClick={() => setReview(false)}>
+              <button
+                disabled={busy}
+                className="text-button"
+                onClick={() => setReview(false)}
+              >
                 <ArrowLeft size={17} />
                 返回概览
               </button>
@@ -484,6 +547,7 @@ export default function App() {
           </div>
           <div className="topbar-right">
             <button
+              disabled={busy}
               aria-label="扫描设置"
               className="icon-button"
               onClick={() => {
@@ -503,6 +567,7 @@ export default function App() {
               {native ? "本地运行" : "界面预览"}
             </span>
             <button
+              disabled={busy}
               aria-label="查看功能进度"
               className="icon-button"
               onClick={() => setShowCoverage(true)}
@@ -527,123 +592,45 @@ export default function App() {
           </div>
         )}
 
+        {completion && (
+          <div className="completion-banner" role="status">
+            <CheckCircle2 size={24} />
+            <div>
+              <strong>已移到废纸篓 {completion.moved} 项</strong>
+              <span>
+                {completion.failed
+                  ? `${completion.failed} 项未完成，请查看错误说明。`
+                  : "需要恢复时，可在 Finder 的废纸篓中放回原处。"}
+              </span>
+            </div>
+            <button onClick={() => navigate("activity")}>
+              查看记录
+              <ChevronRight size={15} />
+            </button>
+            <button
+              className="icon-button"
+              aria-label="关闭完成提示"
+              onClick={() => setCompletion(null)}
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
         {review && result ? (
           <>
-            <div className="review-title">
-              <div>
-                <span className="eyebrow">REVIEW & SELECT</span>
-                <h1>仔细看，再清理。</h1>
-                <p>默认不选中任何文件。文件夹按整项处理。</p>
-              </div>
-              <label className="search-box">
-                <Search size={16} />
-                <input
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setSelection(new Set());
-                  }}
-                  placeholder="搜索名称或路径"
-                />
-              </label>
-            </div>
-            <div className="manager">
-              <div className="filter-rail">
-                {[
-                  ["all", "全部项目"],
-                  ["large", "大文件 · 100 MB+"],
-                  ["old", "旧文件 · 180 天+"],
-                  ["duplicates", "重复文件"],
-                  ["similar", "相似图片"],
-                ].map(([id, label]) => (
-                  <button
-                    className={filter === id ? "selected" : ""}
-                    key={id}
-                    onClick={() => {
-                      setFilter(id);
-                      setSelection(new Set());
-                    }}
-                  >
-                    {label}
-                    {id === "all" && <span>{result.report.files.length}</span>}
-                  </button>
-                ))}
-                <div className="selection-help">
-                  <ShieldCheck size={22} />
-                  <p>所有操作先预览。文件移入废纸篓后，可在 Finder 中恢复。</p>
-                </div>
-              </div>
-              <div className="file-list">
-                <div className="list-heading">
-                  <span>{files.length} 个项目</span>
-                  <span>文件夹优先 · 文件按大小排序</span>
-                </div>
-                {files.length === 0 ? (
-                  <div className="empty-state">
-                    <Search size={35} />
-                    <h3>没有符合条件的文件</h3>
-                    <p>试试其他分类或搜索词。</p>
-                  </div>
-                ) : (
-                  files.map((file) => (
-                    <div
-                      className={`file-row ${selection.has(file.id) ? "checked" : ""}`}
-                      key={file.id}
-                    >
-                      <input
-                        type="checkbox"
-                        aria-label={`选择 ${file.name}`}
-                        checked={selection.has(file.id)}
-                        onChange={() => toggle(file.id)}
-                      />
-                      <span
-                        className={`file-type ${file.directory ? "folder" : ""}`}
-                      >
-                        {file.directory ? (
-                          <FolderOpen size={23} />
-                        ) : (
-                          <File size={22} />
-                        )}
-                      </span>
-                      <div className="file-info">
-                        <strong>{file.name}</strong>
-                        {filter === "duplicates" && (
-                          <em className="group-label">
-                            重复组{" "}
-                            {result.duplicates.findIndex((group) =>
-                              group.ids.includes(file.id),
-                            ) + 1}
-                          </em>
-                        )}
-                        {filter === "similar" && (
-                          <em className="group-label">
-                            相似组{" "}
-                            {result.similar.findIndex((group) =>
-                              group.includes(file.id),
-                            ) + 1}
-                          </em>
-                        )}
-                        <span title={file.path}>{file.path}</span>
-                      </div>
-                      <span className="file-size">
-                        {file.directory ? "整个文件夹" : bytes(file.size)}
-                      </span>
-                      <button
-                        className="icon-button"
-                        aria-label={`在 Finder 中显示 ${file.name}`}
-                        onClick={() =>
-                          void run("打开 Finder", () =>
-                            call("reveal_file", { id: file.id }),
-                          )
-                        }
-                      >
-                        <ExternalLink size={15} />
-                      </button>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
+            <FileReview
+              result={result}
+              filter={filter}
+              onFilter={setFilter}
+              query={query}
+              onQuery={setQuery}
+              selection={selection}
+              onSelection={setSelection}
+              busy={busy}
+              onReveal={(id) =>
+                void run("打开 Finder", () => call("reveal_file", { id }))
+              }
+            />
             <footer className="selection-footer">
               <span>
                 <b>{selection.size}</b> 个项目已选择 <i />
@@ -694,34 +681,14 @@ export default function App() {
             </footer>
           </>
         ) : (
-          <div className="page-body">
+          <div
+            className="page-body"
+            key={`${page}-${result ? "results" : "overview"}`}
+          >
             {scanPages && !result ? (
               <>
                 <div className="hero">
-                  <div
-                    className={`hero-art ${current.color}`}
-                    aria-hidden="true"
-                  >
-                    <div className="halo halo-one" />
-                    <div className="halo halo-two" />
-                    <div className="computer">
-                      <div className="computer-screen">
-                        <current.icon size={83} strokeWidth={1.15} />
-                        <div className="shine" />
-                      </div>
-                      <div className="computer-chin">
-                        <Sparkles size={17} />
-                      </div>
-                      <div className="computer-neck" />
-                      <div className="computer-foot" />
-                    </div>
-                    <span className="floating-chip chip-one">
-                      <Check size={20} />
-                    </span>
-                    <span className="floating-chip chip-two">
-                      <Sparkles size={25} />
-                    </span>
-                  </div>
+                  <ModuleArtwork page={page} />
                   <div className="hero-copy">
                     <span className="eyebrow">
                       A LITTLE CARE. A LOT OF SPACE.
@@ -729,18 +696,47 @@ export default function App() {
                     <h1>{current.name}</h1>
                     <p>{descriptions[page]}</p>
                     <div className="hero-features">
-                      <div>
-                        <TileIcon icon={ScanLine} />
-                        <span>看清每一处空间</span>
-                      </div>
-                      <div>
-                        <TileIcon icon={Layers} />
-                        <span>按类别，轻松整理</span>
-                      </div>
-                      <div>
-                        <TileIcon icon={ShieldCheck} />
-                        <span>由你决定每一次清理</span>
-                      </div>
+                      {(page === "cleanup"
+                        ? [
+                            [HardDrive, "用户缓存与日志"],
+                            [Sparkles, "构建数据与 AI 缓存"],
+                            [Layers, "完整备份目录"],
+                          ]
+                        : page === "applications"
+                          ? [
+                              [AppWindow, "应用与版本"],
+                              [Layers, "关联资源"],
+                              [ShieldCheck, "清理前逐项确认"],
+                            ]
+                          : page === "clutter"
+                            ? [
+                                [Copy, "重复文件"],
+                                [Image, "相似图片"],
+                                [Download, "下载整理"],
+                              ]
+                            : page === "space"
+                              ? [
+                                  [PieChart, "目录空间分布"],
+                                  [FolderOpen, "文件明细"],
+                                  [Search, "大文件与旧文件"],
+                                ]
+                              : [
+                                  [ScanLine, "快速查看空间"],
+                                  [Copy, "发现重复副本"],
+                                  [ShieldCheck, "由你决定去留"],
+                                ]
+                      ).map(([Icon, title], index) => {
+                        const FeatureIcon = Icon as LucideIcon;
+                        return (
+                          <div key={index}>
+                            <TileIcon
+                              icon={FeatureIcon}
+                              color={current.color}
+                            />
+                            <span>{title as string}</span>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -764,15 +760,24 @@ export default function App() {
                 )}
                 {page === "clutter" && (
                   <div className="quick-actions">
-                    <button onClick={() => void scan("duplicates")}>
+                    <button
+                      disabled={busy}
+                      onClick={() => void scan("duplicates")}
+                    >
                       <Copy size={18} />
                       查找重复文件
                     </button>
-                    <button onClick={() => void scan("similar")}>
+                    <button
+                      disabled={busy}
+                      onClick={() => void scan("similar")}
+                    >
                       <Image size={18} />
                       查找相似图片
                     </button>
-                    <button onClick={() => void scan("downloads")}>
+                    <button
+                      disabled={busy}
+                      onClick={() => void scan("downloads")}
+                    >
                       <Download size={18} />
                       整理下载文件
                     </button>
@@ -848,6 +853,7 @@ export default function App() {
                   </button>
                   <button
                     className="summary-card blue"
+                    disabled={!result.duplicates_checked}
                     onClick={() => {
                       setReview(true);
                       setFilter("duplicates");
@@ -876,6 +882,7 @@ export default function App() {
                   </button>
                   <button
                     className="summary-card rose"
+                    disabled={!result.similar_checked}
                     onClick={() => {
                       setReview(true);
                       setFilter("similar");
@@ -1106,99 +1113,7 @@ export default function App() {
                   </>
                 )}
                 {page === "tools" && (
-                  <div className="tool-grid">
-                    {[
-                      {
-                        id: "duplicates",
-                        icon: Copy,
-                        title: "重复文件",
-                        detail: "按文件内容核实重复副本，保留你需要的一份。",
-                        click: () => {
-                          setPage("clutter");
-                          void scan("duplicates");
-                        },
-                      },
-                      {
-                        id: "similar",
-                        icon: Image,
-                        title: "相似图片",
-                        detail: "比较 PNG、JPEG、WebP 的视觉指纹，供手动检查。",
-                        click: () => {
-                          setPage("clutter");
-                          void scan("similar");
-                        },
-                      },
-                      {
-                        id: "downloads",
-                        icon: Download,
-                        title: "下载整理",
-                        detail: "集中查看下载目录中的大文件与旧文件。",
-                        click: () => {
-                          setPage("clutter");
-                          void scan("downloads");
-                        },
-                      },
-                      {
-                        id: "updater",
-                        icon: RefreshCw,
-                        title: "应用更新检查",
-                        detail: "检查 Homebrew cask 应用；当前不自动安装更新。",
-                        click: () =>
-                          void run(
-                            "检查 Homebrew 更新",
-                            () => call<string>("check_updates"),
-                            setMessage,
-                          ),
-                      },
-                      {
-                        id: "applications",
-                        icon: AppWindow,
-                        title: "应用卸载",
-                        detail:
-                          "查看应用与精确匹配的关联文件，选择后移入废纸篓。",
-                        click: () => {
-                          setPage("applications");
-                          void scan("applications");
-                        },
-                      },
-                    ]
-                      .sort(
-                        (a, b) =>
-                          Number(favorites.includes(b.id)) -
-                          Number(favorites.includes(a.id)),
-                      )
-                      .map((tool) => (
-                        <ToolCard
-                          key={tool.id}
-                          icon={tool.icon}
-                          title={tool.title}
-                          detail={tool.detail}
-                          action="打开工具"
-                          disabled={busy}
-                          onClick={tool.click}
-                          favorite={favorites.includes(tool.id)}
-                          onFavorite={() => favorite(tool.id)}
-                        />
-                      ))}
-                    <ToolCard
-                      icon={Mail}
-                      title="邮件整理"
-                      detail="Gmail 分类、归档、退订与批量清理尚未接入。"
-                      badge="未实现"
-                    />
-                    <ToolCard
-                      icon={Globe}
-                      title="浏览器整理"
-                      detail="独立 Chrome 扩展位于 browser-extension；支持重复标签审阅与休眠。"
-                      badge="独立扩展"
-                    />
-                    <ToolCard
-                      icon={Monitor}
-                      title="屏幕清洁模式"
-                      detail="多显示器遮罩和全局输入拦截尚未实现。"
-                      badge="未实现"
-                    />
-                  </div>
+                  <ToolsGallery onOpen={openTool} busy={busy} />
                 )}
                 {page === "activity" &&
                   (history.length ? (
@@ -1237,7 +1152,14 @@ export default function App() {
             )}
           </div>
         )}
-        {busy && (
+        {busy && operation === "正在扫描" && (
+          <ScanProgress
+            stage={scanStage}
+            cancelling={cancelling}
+            onCancel={() => void cancelScan()}
+          />
+        )}
+        {busy && operation !== "正在扫描" && (
           <div className="busy-indicator" role="status">
             <RefreshCw size={16} className="spin" />
             {operation}…

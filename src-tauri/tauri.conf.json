@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "CleanMac",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "identifier": "dev.quickwkq.cleanmac",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -17,7 +17,9 @@
         "height": 800,
         "minWidth": 920,
         "minHeight": 640,
-        "backgroundColor": "#130831"
+        "backgroundColor": "#130831",
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true
       }
     ],
     "security": {
@@ -26,7 +28,13 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["app", "dmg"],
-    "macOS": { "minimumSystemVersion": "13.0", "signingIdentity": "-" }
+    "targets": [
+      "app",
+      "dmg"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "13.0",
+      "signingIdentity": "-"
+    }
   }
 }
