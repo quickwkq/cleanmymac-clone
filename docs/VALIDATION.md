@@ -56,4 +56,6 @@ Linux 测试通过和 macOS 编译通过都不能替代以上验收。不把待�
 
 ## 0.3.0 界面交互回归
 
-本地 15 项前端测试、6 项 Playwright 测试和 TypeScript/Vite 构建通过。新增覆盖：重复文件批量保留一份、分页选择边界、隐藏选择、Shift 连选、日期排序、工具搜索/收藏重载/异常存储、取消等待、弹窗焦点及小屏固定操作栏。[界面对照与截图](UI-REFINEMENT.md) 明确区分浏览器界面、测试 IPC 夹具和原生证据。Rust 核心未改动；本版 Linux/macOS CI 与解压应用启动结果将在完成后记录。
+本地 15 项前端测试、6 项 Playwright 测试和 TypeScript/Vite 构建通过。新增覆盖：重复文件批量保留一份、分页选择边界、隐藏选择、Shift 连选、日期排序、工具搜索/收藏重载/异常存储、取消等待、弹窗焦点及小屏固定操作栏。[界面对照与截图](UI-REFINEMENT.md) 明确区分浏览器界面、测试 IPC 夹具和原生证据。Rust 核心未改动；[本版最终 CI](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46146604369) 已通过，应用代码提交 `2ddfa02`：29 项 Rust 核心测试在 Linux/macOS 均通过，加上 15 项前端、3 项扩展逻辑及 6 项 Playwright 测试，共 53 项独立测试。压缩前、解压后及重命名后的严格验签通过，解压应用实际启动并截图；篡改 Info.plist 后按预期验签失败。Gatekeeper 评估仍拒绝未公证开发包，不能把完整性签名通过理解为 Apple 公证通过。
+
+[Apple Silicon 0.3.0 开发包](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46146604369/artifacts/15264261280) · [macOS 原生启动截图](screenshots/native-030.png)。原生截图发现并修复了短窗口侧栏底部溢出和品牌副标题换行；浏览器回归新增 1024×674 原生外壳布局检查。

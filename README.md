@@ -6,6 +6,8 @@ Rust + Tauri 2 + React。MIT 许可，无订阅、试用限制或功能付费墙
 
 ![CleanMac 智能检查界面](docs/screenshots/smart-care.png)
 
+[下载 0.3.0 Apple Silicon 开发包](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46146604369/artifacts/15264261280)。
+
 v0.3.0 重做模块配色和独立插画、扫描状态、结果卡片、文件明细与工具目录；[界面对照与截图](docs/UI-REFINEMENT.md)。
 
 ## 目前可以做什么
