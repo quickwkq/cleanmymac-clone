@@ -44,8 +44,31 @@ tell application "System Events"
  end tell
 end tell
 end timeout'''], timeout=8)
+# The first run showed the normal unnotarized warning with a Done button.
+run(["osascript", "-e", '''with timeout of 5 seconds
+tell application "System Events"
+ tell process "CoreServicesUIAgent"
+  if exists window 1 then
+   set promptText to value of every static text of window 1
+   if (promptText as text) contains "CleanMac" then
+    if exists button "Done" of window 1 then click button "Done" of window 1
+   end if
+  end if
+ end tell
+end tell
+end timeout'''], timeout=8)
 run(["open", "x-apple.systempreferences:com.apple.preference.security"])
 time.sleep(8)
+run(["osascript", "-e", '''with timeout of 5 seconds
+tell application "System Events"
+ tell process "System Settings"
+  tell window "Privacy & Security"
+   set value of scroll bar 1 of scroll area 1 of group 1 of group 3 of splitter group 1 of group 1 to 1
+  end tell
+ end tell
+end tell
+end timeout'''], timeout=8)
+time.sleep(3)
 run(["screencapture", "-x", out / "privacy-security.png"])
 run(["osascript", "-e", '''with timeout of 5 seconds
 tell application "System Events"
