@@ -104,6 +104,31 @@ tell application "System Events"
  end tell
 end tell
 end timeout'''], timeout=8)
+    # Ordinary software first-run terms in this disposable, account-free test
+    # session. Do not activate a trial, subscribe, or enter any account data.
+    command(["osascript", "-e", '''with timeout of 5 seconds
+tell application "System Events"
+ tell process "CleanMyMac_5"
+  if exists window "CleanMyMac" then
+   tell window "CleanMyMac"
+    if exists static text "Let’s Talk Privacy" then
+     if value of checkbox 1 is 0 then click checkbox 1
+     if exists static text "Next" of group 1 of button 2 then click button 2
+    end if
+   end tell
+  end if
+ end tell
+end tell
+end timeout'''], timeout=8)
+    time.sleep(10)
+    command(["screencapture", "-x", str(out / "reference-next.png")], timeout=10)
+    command(["osascript", "-e", '''with timeout of 5 seconds
+tell application "System Events"
+ tell process "CleanMyMac_5"
+  return entire contents of every window
+ end tell
+end tell
+end timeout'''], timeout=8)
 command(["osascript", "-e", 'with timeout of 5 seconds\n tell application "System Events"\n set frontProcess to first application process whose frontmost is true\n return {name of frontProcess, name of every window of frontProcess}\n end tell\nend timeout'], timeout=8)
 if not process or process.returncode:
     raise RuntimeError("Application process was not observed; inspect launch screenshot and logs")
