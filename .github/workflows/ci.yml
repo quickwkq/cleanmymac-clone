@@ -32,8 +32,17 @@ jobs:
       - run: npm ci
       - run: cargo test -p cleanmac-core --locked
       - run: npm run tauri build -- --bundles app
-      - run: ditto -c -k --sequesterRsrc --keepParent target/release/bundle/macos/CleanMac.app CleanMac-macOS.zip
+      - name: Verify signed bundle, packaged archive and extracted launch
+        run: python3 scripts/verify-macos-package.py
       - uses: actions/upload-artifact@v4
         with:
-          name: CleanMac-macOS-unsigned
-          path: CleanMac-macOS.zip
+          name: CleanMac-macOS-arm64-dev
+          path: |
+            CleanMac-macOS.zip
+            SHA256SUMS
+            docs/INSTALL-macOS.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macOS-package-verification
+          path: package-verification/

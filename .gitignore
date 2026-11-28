@@ -10,6 +10,11 @@ test-results/
 src-tauri/gen/
 __pycache__/
 observation/
+package-audit/
+package-verification/
+downloaded/
+CleanMac-macOS.zip
+SHA256SUMS
 .env
 .env.*
 !.env.example

@@ -465,7 +465,7 @@ export default function App() {
         <button className="sidebar-foot" onClick={() => setShowCoverage(true)}>
           <CircleHelp size={16} />
           <span>功能进度与版本</span>
-          <span className="version">0.2</span>
+          <span className="version">0.2.1</span>
         </button>
       </aside>
       <main className={review ? "detail-surface" : ""}>

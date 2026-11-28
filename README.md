@@ -2,7 +2,7 @@
 
 **免费的开源 macOS 整理工具，目标是逐项实现 CleanMyMac 完整版对应能力。**
 
-Rust + Tauri 2 + React。MIT 许可，无订阅、试用限制或功能付费墙。当前是 **v0.2 开发版本**，尚未达到完整替代或生产就绪状态。已实现、部分实现与未实现项目详见 [逐项功能表](docs/FEATURES.md)。
+Rust + Tauri 2 + React。MIT 许可，无订阅、试用限制或功能付费墙。当前是 **v0.2.1 开发版本**，尚未达到完整替代或生产就绪状态。已实现、部分实现与未实现项目详见 [逐项功能表](docs/FEATURES.md)。
 
 ![CleanMac 智能检查界面](docs/screenshots/smart-care.png)
 
@@ -37,7 +37,7 @@ npm run tauri build -- --bundles app
 
 输出：`target/release/bundle/macos/CleanMac.app`。目前未配置 Developer ID 签名与 Apple 公证。GitHub Actions 在 macOS 上编译并提供应用 artifact；当前产物为 Apple Silicon（arm64），Intel/Universal 构建尚未提供。
 
-在 [Actions 构建记录](https://github.com/quickwkq/cleanmymac-clone/actions/workflows/ci.yml) 中选择成功的构建，下载 `CleanMac-macOS-unsigned`。这是未公证的开发构建，首次打开可能由 macOS 阻止；生产发布尚未完成。
+在 [Actions 构建记录](https://github.com/quickwkq/cleanmymac-clone/actions/workflows/ci.yml) 中选择成功的构建，下载 `CleanMac-macOS-arm64-dev`。0.2.1 修复了旧包签名不完整导致的“已损坏”提示，并验证压缩/解压后的签名。开发包仍未经过 Apple 公证，首次打开可能需要系统单独允许；操作方法见 [macOS 安装说明](docs/INSTALL-macOS.md)。不要继续使用旧的 `CleanMac-macOS-unsigned` 包。
 
 只查看界面（Linux / Windows / macOS 均可）：
 
