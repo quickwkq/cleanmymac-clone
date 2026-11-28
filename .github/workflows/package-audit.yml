@@ -1,0 +1,29 @@
+name: Audit downloaded macOS package
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Build run containing CleanMac-macOS-unsigned
+        required: true
+        default: '46140912916'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: CleanMac-macOS-unsigned
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: downloaded
+      - run: python3 scripts/audit-macos-package.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macOS-package-audit
+          path: package-audit/
