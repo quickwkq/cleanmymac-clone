@@ -22,7 +22,8 @@ Rust 核心已扩展为 29 项、前端 8 项、扩展逻辑 3 项、浏览器�
 - [已通过的 Linux/macOS 编译与测试](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46139614609)：提交 `036590f`，23 项 Rust 核心测试在两个平台通过，macOS `.app` 产物已生成。
 - [新增规则测试与小屏回归](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46140322248)：提交 `8b27855`，29 项核心测试在 Linux/macOS 均通过，8 项前端、3 项扩展和 3 项 Playwright 测试通过。该次 macOS 应用打包也已通过，[Apple Silicon 开发构建下载](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46140322248/artifacts/15261578311)。
 - [macOS 原生启动观察](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46139893657)：提交 `0e8846a`，CleanMac 0.2.0 成功启动、进程存在、窗口截图成功。发现小屏主按钮偏低，已补充 1024×640 视口回归测试和布局调整。
-- 原版 CleanMyMac 5.7.4 官方下载与 Developer ID 签名验证成功；最初 `open` 超时来自正常系统首次打开确认。后续通过该确认，已实际观察迁移提示及隐私条款页面；功能模块与付费能力尚未体验。观察 workflow 对参考应用设置了 `continue-on-error`，不能只根据整个 workflow 绿色认定所有观察成功，应检查日志与截图。
+- 原版 CleanMyMac 5.7.4 官方下载与 Developer ID 签名验证成功；最初 `open` 超时来自正常系统首次打开确认。后续通过该确认，已实际观察首次运行流程和 10 个模块首页；账号激活弹窗阻挡扫描，没有取得原版扫描结果或执行清理。详见 [原版模块观察](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46141305984)。观察 workflow 对参考应用设置了 `continue-on-error`，不能只根据整个 workflow 绿色认定所有观察成功，应检查日志与截图。
+- [当前完整自动化检查](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46140912916)：提交 `9e3da67`，29 项核心、8 项前端、3 项扩展逻辑、4 项浏览器测试通过；macOS 核心测试与应用打包也通过。[对应 arm64 开发构建](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46140912916/artifacts/15261374943)。
 - Chromium MV3 扩展实装已通过：加载 service worker、取消与确认关闭、每组保留一份、固定标签保护。该测试使用独立临时浏览器会话与本地测试页面。
 - 每个功能的测试名称、代码位置及未验收范围见 [逐项测试映射](TEST-COVERAGE.md)。
 

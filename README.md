@@ -84,6 +84,6 @@ prototypes/swift/          早期 Swift 原型，非当前主应用
 
 ## 独立实现与参考
 
-参考 [官方功能清单](https://macpaw.com/support/cleanmymac/knowledgebase/missing-features)、[工具说明](https://macpaw.com/support/cleanmymac/knowledgebase/my-tools) 和各模块公开操作流程。设计研究见 [REFERENCE.md](docs/REFERENCE.md)。已在 macOS CI 启动并截图验证本项目应用；原版 5.7.4 的下载和签名验证成功，启动观察结果见参考记录。目前尚未完成原版完整交互体验。
+参考 [官方功能清单](https://macpaw.com/support/cleanmymac/knowledgebase/missing-features)、[工具说明](https://macpaw.com/support/cleanmymac/knowledgebase/my-tools) 和各模块公开操作流程。设计研究见 [REFERENCE.md](docs/REFERENCE.md)。已在 macOS CI 启动并截图验证本项目应用；原版 5.7.4 的下载和签名验证成功，并已实际查看 10 个模块首页；后续扫描被账号激活弹窗阻挡，尚未完成付费功能的操作对照。具体记录见参考研究。
 
 本项目与 MacPaw 无关联，未使用其源代码、图标、商标素材或商业安全数据库。界面插图以 CSS 独立绘制。

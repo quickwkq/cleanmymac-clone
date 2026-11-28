@@ -4,15 +4,32 @@
 
 ## 证据范围
 
-本地开发环境为 Linux；通过 macOS 26 arm64 的临时 GitHub Actions runner，已下载并校验 MacPaw 官方签名的 CleanMyMac 5.7.4，正常确认系统首次打开提示并启动原版。已实际观察“移到 Applications 文件夹”和首次隐私条款页面。**尚未完成原版功能模块和付费能力的操作体验**。
+本地开发环境为 Linux；通过 macOS 26 arm64 的临时 GitHub Actions runner，已下载并校验 MacPaw 官方签名的 CleanMyMac 5.7.4，正常确认系统首次打开提示并启动原版。已完成首次运行导航并观察 Smart Care、Cleanup、Protection、Performance、Applications、My Clutter、Space Lens、Cloud Cleanup、My Tools、My Activity 的首页与可访问性树。随后出现“Let’s activate your plan”账号激活弹窗，以及 Bluetooth 权限请求；尝试点击 Scan 后仍停留在激活界面，**没有取得真实扫描结果，也未完成付费操作体验**。没有激活试用、登录账户或购买计划。
 
 同时已查看官方智能检查首页、结果卡片、清理明细截图，并阅读卸载、空间分析、云端、工具与浏览器操作说明。文档观察、原版首次运行及本项目原生启动是三类不同证据，不互相替代。
 
-[原版首次运行观察记录](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46140724698)：过程日志与截图保留在短期 artifact 中，不分发原版安装包。
+[原版首次运行观察记录](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46141305984)：过程日志与截图保留在短期 artifact 中，不分发原版安装包。
 
 本项目 CleanMac 0.2.0 已成功在同类 macOS runner 启动并截图，记录见 [验证说明](VALIDATION.md)。
 
 原版图片只用于研究，没有打包进仓库。CleanMac 的图标使用 Lucide，主插图使用原创 CSS 形状。
+
+## 原版实际页面观察
+
+| 页面 | 原版 5.7.4 实际可见内容 | 本项目对应情况 |
+| --- | --- | --- |
+| Smart Care | Quick Scan、System Tune-up、Security Check | 已有首页、结果与明细流程；跨模块覆盖不完整 |
+| Cleanup | System Junk、AI Clutter、Mail Attachments、Trash Bins；绿色背景 | 已有部分用户目录规则；邮件与废纸篓专用能力未实现 |
+| Protection | Malware Removal、Privacy Check、Application Permissions、Configure Scan | 可选 ClamAV 和系统设置入口；保护与隐私能力不完整 |
+| Performance | Maintenance Tasks、Login Items、Background Items | 固定维护任务、启动项枚举和设置入口，尚未完整验收 |
+| Applications | App Uninstaller、App Updater、File Leftovers | 应用及 bundle ID 关联资源、Homebrew 检查；独立残留与完整更新未完成 |
+| My Clutter | Large Files、Duplicates、Similar Images、Downloads，用户目录选择 | 已有对应核心分析；图片格式和来源识别不完整 |
+| Space Lens | Visual Storage Map、Hidden Files Uncovered、Large Folders Overview，卷选择 | 当前为一级条形汇总，尚未对齐多级空间图 |
+| Cloud Cleanup | iCloud、Google Drive、OneDrive、Dropbox 连接入口 | 均未连接，明确标为未实现 |
+| My Tools | 搜索框及卡片；Browser Care、Screen Cleaning、Email Cleanup、AI Clutter、App Leftovers、Updater、Permissions、Background Items、Downloads | 已有部分工具入口与收藏；目录和检索未完整对齐 |
+| My Activity | Mac Health、设备与卷、建议、空间与时间统计、订阅解锁说明 | 当前只有真实本地文件操作历史；健康评分和节省时间未实现 |
+
+部分页面截图受到账号激活弹窗及 Bluetooth 权限请求遮挡；页面内容同时通过可访问性树核实。观察到入口和说明不等于成功执行对应功能。原版在该临时虚拟机显示的健康分数和容量不是本项目的测试预期值。
 
 ## 界面与操作观察
 
