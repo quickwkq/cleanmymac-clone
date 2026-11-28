@@ -129,6 +129,28 @@ tell application "System Events"
  end tell
 end tell
 end timeout'''], timeout=8)
+    command(["osascript", "-e", '''with timeout of 5 seconds
+tell application "System Events"
+ tell process "CleanMyMac_5"
+  if exists window "CleanMyMac" then
+   tell window "CleanMyMac"
+    if exists static text "Full Disk Access Granted!" of group 1 then
+     if exists static text "Begin" of group 1 of button 1 of group 1 then click button 1 of group 1
+    end if
+   end tell
+  end if
+ end tell
+end tell
+end timeout'''], timeout=8)
+    time.sleep(10)
+    command(["screencapture", "-x", str(out / "reference-dashboard.png")], timeout=10)
+    command(["osascript", "-e", '''with timeout of 5 seconds
+tell application "System Events"
+ tell process "CleanMyMac_5"
+  return entire contents of every window
+ end tell
+end tell
+end timeout'''], timeout=8)
 command(["osascript", "-e", 'with timeout of 5 seconds\n tell application "System Events"\n set frontProcess to first application process whose frontmost is true\n return {name of frontProcess, name of every window of frontProcess}\n end tell\nend timeout'], timeout=8)
 if not process or process.returncode:
     raise RuntimeError("Application process was not observed; inspect launch screenshot and logs")
