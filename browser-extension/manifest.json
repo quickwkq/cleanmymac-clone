@@ -4,6 +4,9 @@
   "version": "0.2.0",
   "description": "Review duplicate tabs and pause inactive tabs. Free, local, no account required.",
   "permissions": ["tabs", "storage"],
-  "background": {"service_worker": "background.js", "type": "module"},
-  "action": {"default_popup": "popup.html", "default_title": "CleanMac Tab Care"}
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "CleanMac Tab Care"
+  }
 }
