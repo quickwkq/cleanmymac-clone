@@ -60,7 +60,7 @@
 | onedrive | 无专项测试 | 未实现，未验收。 |
 | dropbox | 无专项测试 | 未实现，未验收。 |
 | email | 无专项测试 | 未实现，未验收。 |
-| browser | [`duplicates retain exact URL semantics including fragments`](../browser-extension/logic.test.js#L4)<br>[`close preserves one copy and all protected tabs`](../browser-extension/logic.test.js#L14)<br>[`stale tabs need an observed timestamp and remain protected`](../browser-extension/logic.test.js#L24) | 测试仅覆盖纯逻辑；扩展加载、确认后的状态变化和多窗口实装待验收。 |
+| browser | [`duplicates retain exact URL semantics including fragments`](../browser-extension/logic.test.js#L4)<br>[`close preserves one copy and all protected tabs`](../browser-extension/logic.test.js#L14)<br>[`stale tabs need an observed timestamp and remain protected`](../browser-extension/logic.test.js#L24)<br>[`installed extension confirms closing, retains a duplicate and protects pinned tabs`](../tests/extension.spec.ts#L4) | 纯逻辑及 Chromium 实装的确认/取消、保留副本与固定标签保护已测试；休眠、多窗口、确认期间状态变化和正式 Chrome 实装待验收。 |
 | screen | 无专项测试 | 未实现，未验收。 |
 | tools | [`desktop preview is honest, navigable, and has no overflow`](../tests/preview.spec.ts#L2) | 仅导航和布局有自动化覆盖；收藏持久化和检索未专项验收。 |
 | activity | [`partial_failures_are_preserved_in_history`](../crates/cleanmac-core/src/operations.rs#L304) | 测试注入移动函数；真实文件操作后的历史持久化和写入失败待验收。 |

@@ -562,9 +562,13 @@
       {
         "file": "browser-extension/logic.test.js",
         "name": "stale tabs need an observed timestamp and remain protected"
+      },
+      {
+        "file": "tests/extension.spec.ts",
+        "name": "installed extension confirms closing, retains a duplicate and protects pinned tabs"
       }
     ],
-    "acceptance": "测试仅覆盖纯逻辑；扩展加载、确认后的状态变化和多窗口实装待验收。"
+    "acceptance": "纯逻辑及 Chromium 实装的确认/取消、保留副本与固定标签保护已测试；休眠、多窗口、确认期间状态变化和正式 Chrome 实装待验收。"
   },
   {
     "id": "screen",

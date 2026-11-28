@@ -22,7 +22,7 @@ Rust + Tauri 2 + React。MIT 许可，无订阅、试用限制或功能付费墙
 
 ## 开发与运行
 
-macOS 13+，Node.js 24+，Rust stable，Xcode Command Line Tools。
+配置的最低系统版本为 macOS 13；目前原生构建与启动验证使用 macOS 26 arm64，较旧版本仍待验收。开发需要 Node.js 24+、Rust stable 和 Xcode Command Line Tools。
 
 ```sh
 git clone https://github.com/quickwkq/cleanmymac-clone.git
@@ -35,7 +35,9 @@ npm run tauri dev
 npm run tauri build -- --bundles app
 ```
 
-输出：`target/release/bundle/macos/CleanMac.app`。目前未配置 Developer ID 签名与 Apple 公证。GitHub Actions 在 macOS 上编译并提供应用 artifact。
+输出：`target/release/bundle/macos/CleanMac.app`。目前未配置 Developer ID 签名与 Apple 公证。GitHub Actions 在 macOS 上编译并提供应用 artifact；当前产物为 Apple Silicon（arm64），Intel/Universal 构建尚未提供。
+
+在 [Actions 构建记录](https://github.com/quickwkq/cleanmymac-clone/actions/workflows/ci.yml) 中选择成功的构建，下载 `CleanMac-macOS-unsigned`。这是未公证的开发构建，首次打开可能由 macOS 阻止；生产发布尚未完成。
 
 只查看界面（Linux / Windows / macOS 均可）：
 
@@ -82,6 +84,6 @@ prototypes/swift/          早期 Swift 原型，非当前主应用
 
 ## 独立实现与参考
 
-参考 [官方功能清单](https://macpaw.com/support/cleanmymac/knowledgebase/missing-features)、[工具说明](https://macpaw.com/support/cleanmymac/knowledgebase/my-tools) 和各模块公开操作流程。设计研究见 [REFERENCE.md](docs/REFERENCE.md)。未运行原版 macOS 应用；当前研究依据官方截图与说明，不能代替真机体验。
+参考 [官方功能清单](https://macpaw.com/support/cleanmymac/knowledgebase/missing-features)、[工具说明](https://macpaw.com/support/cleanmymac/knowledgebase/my-tools) 和各模块公开操作流程。设计研究见 [REFERENCE.md](docs/REFERENCE.md)。已在 macOS CI 启动并截图验证本项目应用；原版 5.7.4 的下载和签名验证成功，启动观察结果见参考记录。目前尚未完成原版完整交互体验。
 
 本项目与 MacPaw 无关联，未使用其源代码、图标、商标素材或商业安全数据库。界面插图以 CSS 独立绘制。
