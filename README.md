@@ -2,11 +2,11 @@
 
 **免费的开源 macOS 整理工具，目标是逐项实现 CleanMyMac 完整版对应能力。**
 
-Rust + Tauri 2 + React。MIT 许可，无订阅、试用限制或功能付费墙。当前是 **v0.3.2 开发版本**，尚未达到完整替代或生产就绪状态。已实现、部分实现与未实现项目详见 [逐项功能表](docs/FEATURES.md)。
+Rust + Tauri 2 + React。MIT 许可，无订阅、试用限制或功能付费墙。当前是 **v0.3.3 开发版本**，尚未达到完整替代或生产就绪状态。已实现、部分实现与未实现项目详见 [逐项功能表](docs/FEATURES.md)。
 
 ![CleanMac 智能检查界面](docs/screenshots/smart-care.png)
 
-[下载 0.3.2 Apple Silicon 开发包](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46158406119/artifacts/15269150887)。
+[下载 0.3.3 Apple Silicon 开发包](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46398314023/artifacts/15368148109)。
 
 v0.3.0 重做模块配色和独立插画、扫描状态、结果卡片、文件明细与工具目录；[界面对照与截图](docs/UI-REFINEMENT.md)。
 

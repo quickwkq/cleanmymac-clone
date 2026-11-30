@@ -65,3 +65,9 @@ Linux 测试通过和 macOS 编译通过都不能替代以上验收。不把待�
 [最终 CI](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46158406119) 通过：29 项核心、16 项前端、3 项扩展逻辑、6 项浏览器测试，生产构建与 macOS 完整应用包校验通过。已实际查看解压应用的原生启动截图，确认模块图标、渐变与主要按钮显示正常。截图不代表所有按钮状态已经通过原生交互验收。
 
 ![0.3.2 原生启动](screenshots/native-032.png)
+
+## 0.3.3 按钮简化
+
+[最终 CI](https://github.com/quickwkq/cleanmymac-clone/actions/runs/46398314023) 通过：29 项核心、16 项前端、3 项扩展逻辑、7 项浏览器测试。新增悬停/按住坐标稳定性回归；生产构建、完整包签名、解压启动通过。已查看真实 macOS 启动截图，扫描按钮显示为简洁文字圆形，无旧高光厚边。
+
+![0.3.3 原生启动](screenshots/native-033.png)
