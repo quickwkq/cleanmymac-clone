@@ -515,7 +515,7 @@ export default function App() {
           </span>
         </div>
         <nav aria-label="主导航">
-          {navigation.map(({ id, icon: Icon, name, color }, index) => (
+          {navigation.map(({ id, icon: Icon, name }, index) => (
             <button
               key={id}
               disabled={busy}
@@ -524,7 +524,12 @@ export default function App() {
               title={name}
               onClick={() => navigate(id)}
             >
-              <TileIcon icon={Icon} color={color} />
+              <Icon
+                className="nav-symbol"
+                size={24}
+                strokeWidth={1.6}
+                aria-hidden="true"
+              />
               <span>{name}</span>
               {page === id && <span className="nav-dot" />}
             </button>

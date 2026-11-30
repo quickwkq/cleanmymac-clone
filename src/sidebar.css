@@ -1,0 +1,69 @@
+/* Menu-only treatment: free-standing symbols, no colored tiles or extrusion. */
+.sidebar .nav-item {
+  position: relative;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: #ddd4ec;
+  gap: 13px;
+  transition:
+    background 140ms ease,
+    color 140ms ease;
+}
+.sidebar .nav-item .nav-symbol {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: none;
+  color: #d1c5e3;
+  transform: none;
+}
+.sidebar .nav-item:hover:not(:disabled) {
+  background: #ffffff09;
+  color: #fff;
+}
+.sidebar .nav-item.active {
+  background: #ffffff12;
+  border-color: #ffffff0b;
+  color: #fff;
+  box-shadow: none;
+}
+.sidebar .nav-item.active .nav-symbol {
+  color: #fff;
+}
+.sidebar .nav-item:active:not(:disabled) {
+  background: #ffffff1b;
+  transform: none;
+}
+.sidebar .nav-item:focus-visible {
+  outline: 2px solid #d8baf0;
+  outline-offset: 2px;
+}
+.sidebar .nav-item .nav-dot {
+  display: none;
+}
+.sidebar .nav-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(50% - 9px);
+  width: 3px;
+  height: 18px;
+  border-radius: 2px;
+  background: #dab0f2;
+}
+.sidebar .nav-item > span {
+  font-size: 13px;
+  font-weight: 400;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar .nav-item {
+    transition: none;
+  }
+}

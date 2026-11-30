@@ -4,6 +4,7 @@ import App from "./App";
 import "./styles.css";
 import "./refinements.css";
 import "./buttons.css";
+import "./sidebar.css";
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <App />
