@@ -76,3 +76,23 @@ test("small Mac usable area keeps the full scan button above the fold", async ({
     path: "docs/screenshots/small-display.png",
   });
 });
+
+test("scan button stays centered through hover and press", async ({ page }) => {
+  await page.goto("/");
+  const button = page.getByRole("button", { name: "扫描", exact: true });
+  await page.locator(".page-body").evaluate(async (element) => {
+    await Promise.all(
+      element.getAnimations().map((animation) => animation.finished),
+    );
+  });
+  const initial = await button.boundingBox();
+  await button.hover();
+  const hover = await button.boundingBox();
+  expect(hover!.x).toBeCloseTo(initial!.x, 1);
+  expect(hover!.y).toBeCloseTo(initial!.y, 1);
+  await page.mouse.down();
+  const pressed = await button.boundingBox();
+  expect(pressed!.x).toBeCloseTo(initial!.x, 1);
+  expect(pressed!.y).toBeCloseTo(initial!.y, 1);
+  await page.mouse.up();
+});

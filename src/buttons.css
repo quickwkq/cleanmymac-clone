@@ -1,0 +1,116 @@
+/* Button hierarchy referenced against MacPaw's current Smart Care screenshots.
+   Keep this layer last: no embossed edges, moving hover targets or glossy domes. */
+.primary-button,
+.primary-button:hover:not(:disabled) {
+  background: #b33bb6;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  box-shadow: none;
+  min-height: 36px;
+  padding: 9px 17px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  filter: none;
+  transform: none;
+}
+.primary-button:hover:not(:disabled) {
+  background: #c047c2;
+}
+.primary-button:active:not(:disabled) {
+  background: #9c30a1;
+  filter: none;
+  transform: none;
+}
+.glass-button,
+.gallery-card .tool-link,
+.summary-card b {
+  background: #ffffff12;
+  border: 1px solid #ffffff24;
+  border-radius: 7px;
+  box-shadow: none;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  filter: none;
+  transform: none;
+}
+.glass-button:hover:not(:disabled),
+.gallery-card .tool-link:hover:not(:disabled),
+.summary-card:hover:not(:disabled) b {
+  background: #ffffff20;
+  filter: none;
+}
+.glass-button:active:not(:disabled),
+.gallery-card .tool-link:active:not(:disabled) {
+  background: #ffffff2b;
+  transform: none;
+  filter: none;
+}
+.scan-button,
+.scan-button:hover:not(:disabled),
+.scan-button:active:not(:disabled),
+.scan-button:not(:disabled):active {
+  width: 96px;
+  height: 96px;
+  border: 1px solid #ffffff70;
+  background: linear-gradient(160deg, #c647d2, #a22ab9);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #ffffff0a;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0;
+  transform: translateX(-50%);
+  filter: none;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease;
+}
+.scan-button:hover:not(:disabled) {
+  background: linear-gradient(160deg, #cf54da, #ad35c3);
+  border-color: #ffffffa0;
+}
+.scan-button:active:not(:disabled),
+.scan-button:not(:disabled):active {
+  background: #a32db6;
+}
+.scan-button > svg {
+  display: none;
+}
+.scan-button.run-selection {
+  left: 50%;
+  font-size: 12px;
+}
+button:disabled {
+  cursor: default;
+}
+.primary-button:disabled {
+  box-shadow: none;
+}
+.selection-footer > .primary-button:has(svg) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.primary-button,
+.glass-button,
+.tool-link {
+  transition:
+    background 140ms ease,
+    border-color 140ms ease;
+}
+:is(.primary-button, .glass-button, .scan-button, .tool-link):focus-visible {
+  outline: 2px solid #ebc0f7;
+  outline-offset: 4px;
+}
+.detail-surface .primary-button:focus-visible {
+  outline-color: #b33bb6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .primary-button,
+  .glass-button,
+  .scan-button,
+  .tool-link {
+    transition: none;
+  }
+}
